@@ -461,11 +461,25 @@
     .walk-controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; }
     .walk-controls button:disabled { opacity: 0.45; cursor: default; }
     .walk-controls #forward { color: #0b1020; background: var(--accent); font-weight: 700; }
+    .downgrade-demo { padding: clamp(16px, 3vw, 32px); }
+    .downgrade-demo h2 { font-size: clamp(20px, 3vw, 26px); }
+    .downgrade-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .downgrade-controls button {
+      font: inherit; color: var(--muted); cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface-2); padding: 8px 12px; border-radius: 8px;
+    }
+    .downgrade-controls button.active { color: #0b1020; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .status-change { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin: 18px 0; }
+    .status-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .status-box span { display: block; color: var(--muted); font-size: 12px; }
+    .status-box strong { display: block; margin-top: 3px; font-size: 18px; }
+    .status-arrow { color: var(--accent); font-weight: 800; }
     .advanced summary { cursor: pointer; padding: 10px 0; color: var(--muted); }
     .advanced .tabs { margin-top: 16px; }
     button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     @media (max-width: 570px) {
-      .goals, .grid-2, .scenario-grid { grid-template-columns: minmax(0, 1fr); }
+      .goals, .grid-2, .scenario-grid, .status-change { grid-template-columns: minmax(0, 1fr); }
+      .status-arrow { transform: rotate(90deg); justify-self: center; }
       .goals button { padding: 7px 12px; }
       .goals small { display: inline; margin-left: 8px; }
       .card { min-width: 0; }
@@ -503,6 +517,28 @@
           <button id="back" disabled>← Previous</button>
           <button id="forward">Next step →</button>
         </div>
+      </section>
+
+      <section class="card downgrade-demo" aria-labelledby="downgradeTitle">
+        <div class="step-num">DOWNGRADE EXAMPLE</div>
+        <h2 id="downgradeTitle">Gold for 3 years, then Alex does not requalify</h2>
+        <p>Assume Alex’s stored Gold tenure is already <strong>3 years</strong>. Compare an annual
+          requalification miss with a real-time reversal:</p>
+        <div class="downgrade-controls" role="group" aria-label="Downgrade type">
+          <button class="active" data-downgrade="Year End">Annual requalification miss</button>
+          <button data-downgrade="Earn">Real-time reversal</button>
+        </div>
+        <div class="status-change" aria-live="polite">
+          <div class="status-box"><span>Before assessment</span><strong>Regular Gold</strong><span>Gold tenure: 3 years</span></div>
+          <div class="status-arrow" aria-hidden="true">→</div>
+          <div class="status-box"><span>After assessment</span><strong id="downRegular">Regular Silver</strong><span id="downTenure">Gold tenure: 3 years</span></div>
+        </div>
+        <p class="callout" id="downExplanation"><strong>Annual result:</strong> regular status drops to Silver,
+          but Gold tenure remains 3. Year-end processing deliberately does not claw tenure back.</p>
+        <p class="muted"><strong>Two important exceptions:</strong> the downgrade itself does not add a Silver year.
+          If Alex already has Lifetime Gold, Lifetime protection keeps the regular status at Gold instead of Silver.</p>
+        <p class="muted">Current-code detail: simply holding the same regular tier does not increment tenure every year.
+          This example assumes the stored <code>Elite_Gold_Tenure__c</code> value already equals 3.</p>
       </section>
       <noscript><p>Enable JavaScript to step through Alex’s example. The three milestone requirements are listed above.</p></noscript>
     </main>
@@ -899,6 +935,13 @@ lastCreditedDate = null
         badgeClass: 'badge-silver',
         desc: 'Member moves from Gold Elite Referral (seq 300, Derived=GLD) to Gold Elite Earn (seq 350, Derived=GLD). Because Derived_Level_Type_Id__c matches, applyTenureIncrements exits early with zero tenure change.',
         input: { opType: 'Earn', origTier: 'GAR', newTier: 'GLD', effDate: isoDateYearsAgo(0), accrued: 180, redeemed: 0, currLifetime: '0', silver: 3, gold: 2, plat: 0, silverCred: false, goldCred: false, platCred: false }
+      },
+      {
+        title: '7. Annual Gold → Silver Keeps Gold Tenure',
+        badge: 'Year End Downgrade',
+        badgeClass: 'badge-gold',
+        desc: 'A member with 3 stored Gold years does not requalify for Gold. Year End changes regular status to Silver but preserves all 3 Gold tenure years; the downgrade does not add Silver tenure.',
+        input: { opType: 'Year End', origTier: 'GLD', newTier: 'SLR', effDate: isoDateYearsAgo(3), accrued: 150, redeemed: 0, currLifetime: '0', silver: 3, gold: 3, plat: 0, silverCred: false, goldCred: true, platCred: false }
       }
     ];
 
@@ -1233,8 +1276,33 @@ lastCreditedDate = null
     document.querySelectorAll('[data-stop]').forEach(button =>
       button.addEventListener('click', () => showStep(Number(button.dataset.stop))));
 
+    function showDowngrade(opType) {
+      const result = assess({
+        opType,
+        origTier: REGULAR_TIERS.find(t => t.id === 'GLD'),
+        newTier: REGULAR_TIERS.find(t => t.id === 'SLR'),
+        effDateStr: isoDateYearsAgo(3),
+        accrued: 150,
+        redeemed: 0,
+        currLifetimeSeq: 0,
+        tenure: { silver: 3, gold: 3, plat: 0 },
+        credited: { silver: false, gold: true, plat: false }
+      }, todayDay);
+      const annual = opType === 'Year End';
+      document.getElementById('downRegular').textContent = 'Regular Silver';
+      document.getElementById('downTenure').textContent = `Gold tenure: ${result.tenure.gold} ${result.tenure.gold === 1 ? 'year' : 'years'}`;
+      document.getElementById('downExplanation').innerHTML = annual
+        ? '<strong>Annual result:</strong> regular status drops to Silver, but Gold tenure remains 3. Year-end processing deliberately does not claw tenure back.'
+        : '<strong>Real-time result:</strong> if this year’s Gold credit is being reversed, Gold tenure changes from 3 to 2 and its last-credited date is cleared. Older credits remain.';
+      document.querySelectorAll('[data-downgrade]').forEach(button =>
+        button.classList.toggle('active', button.dataset.downgrade === opType));
+    }
+    document.querySelectorAll('[data-downgrade]').forEach(button =>
+      button.addEventListener('click', () => showDowngrade(button.dataset.downgrade)));
+
     runSimulation();
     showStep(0);
+    showDowngrade('Year End');
   </script>
 </body>
 </html>
