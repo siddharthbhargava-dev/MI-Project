@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From first Silver to Lifetime Elite · Marriott Bonvoy</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #192343;
+      --border: #28355f;
+      --text: #e8edf9;
+      --muted: #9aa7c7;
+      --accent: #63b3ed;
+      --accent-2: #a78bfa;
+      --silver: #cbd5e1;
+      --gold: #f6c453;
+      --platinum: #e2e8f0;
+      --titanium: #93c5fd;
+      --ambassador: #f472b6;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162044 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 20px 64px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(99, 179, 237, 0.14), rgba(167, 139, 250, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(99, 179, 237, 0.12);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 860px;
+      font-size: 15px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(99, 179, 237, 0.12);
+      color: #bae6fd;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Pipeline Steps */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step h4 {
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:hover td {
+      background: rgba(99, 179, 237, 0.04);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-silver { background: rgba(203, 213, 225, 0.15); color: var(--silver); border: 1px solid rgba(203, 213, 225, 0.35); }
+    .badge-gold { background: rgba(246, 196, 83, 0.15); color: var(--gold); border: 1px solid rgba(246, 196, 83, 0.35); }
+    .badge-platinum { background: rgba(226, 232, 240, 0.18); color: #f8fafc; border: 1px solid rgba(226, 232, 240, 0.45); }
+    .badge-green { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .badge-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .callout {
+      background: rgba(99, 179, 237, 0.08);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .callout.warn {
+      background: rgba(251, 191, 36, 0.08);
+      border-left-color: var(--amber);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    /* Simulator */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    select, input[type="number"], input[type="date"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .trace-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trace-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+
+    .trace-item.pass { border-left: 4px solid var(--green); }
+    .trace-item.skip { border-left: 4px solid var(--amber); }
+    .trace-item.down { border-left: 4px solid var(--red); }
+    .trace-item.info { border-left: 4px solid var(--accent); }
+
+    /* Scenario Cards */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .scenario-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .scenario-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .scenario-card h3 {
+      color: var(--text);
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      align-self: flex-start;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .formula-box {
+      background: #0d1326;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #c4b5fd;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .container { max-width: 960px; }
+    .intro { background: none; box-shadow: none; border: 0; padding: 8px 0; }
+    .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 22px; }
+    .goals button, .walk-controls button {
+      font: inherit; color: var(--text); cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface-2); padding: 10px 14px; border-radius: 8px;
+    }
+    .goals button { text-align: left; }
+    .goals small { display: block; color: var(--muted); }
+    .goals button:hover, .walk-controls button:hover:not(:disabled) { border-color: var(--accent); }
+    .journey { padding: clamp(16px, 3vw, 32px); }
+    .journey h2 { font-size: clamp(21px, 3vw, 28px); }
+    .journey p { max-width: 70ch; }
+    .state { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 12px 0; }
+    .state strong { color: var(--text); }
+    .walk-controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; }
+    .walk-controls button:disabled { opacity: 0.45; cursor: default; }
+    .walk-controls #forward { color: #0b1020; background: var(--accent); font-weight: 700; }
+    .advanced summary { cursor: pointer; padding: 10px 0; color: var(--muted); }
+    .advanced .tabs { margin-top: 16px; }
+    button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 570px) {
+      .goals, .grid-2, .scenario-grid { grid-template-columns: minmax(0, 1fr); }
+      .goals button { padding: 7px 12px; }
+      .goals small { display: inline; margin-left: 8px; }
+      .card { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="intro">
+      <span class="eyebrow">Marriott Bonvoy · A member’s journey</span>
+      <h1>From first Silver to Lifetime Elite</h1>
+      <p>First Silver is your <strong>regular status</strong>. Lifetime status is a separate award.
+        It takes <strong>both</strong> enough qualifying nights over your membership and enough
+        years credited at the required level or higher. Silver years alone won’t earn Lifetime Gold.</p>
+    </header>
+
+    <main>
+      <p class="muted">Follow Alex from the beginning, or jump to a Lifetime milestone in this example:</p>
+      <nav class="goals" aria-label="Jump to a Lifetime milestone">
+        <button data-stop="3"><strong>Lifetime Silver</strong><small>250 nights + 5 Silver-or-higher years</small></button>
+        <button data-stop="5"><strong>Lifetime Gold</strong><small>400 nights + 7 Gold-or-higher years</small></button>
+        <button data-stop="6"><strong>Lifetime Platinum</strong><small>600 nights + 10 Platinum-or-higher years</small></button>
+      </nav>
+
+      <section class="card journey" aria-label="Alex’s example">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="step-num" id="walkStep">STEP 1 OF 7</div>
+          <h2 id="walkTitle">Alex earns Silver for the first time</h2>
+          <p id="walkStory">Alex joined this year. Moving from Member to Silver adds the first Silver year. Gold and Platinum are still at zero.</p>
+          <p class="state muted"><span>Regular status: <strong id="walkRegular">Silver</strong></span>
+            <span>Lifetime status: <strong id="walkLifetime">None yet</strong></span></p>
+          <p class="callout" id="walkCheck">For Lifetime Silver: 10 of 250 nights and 1 of 5 Silver years. Still needed: 240 nights and 4 Silver years.</p>
+        </div>
+        <div class="walk-controls">
+          <button id="back" disabled>← Previous</button>
+          <button id="forward">Next step →</button>
+        </div>
+      </section>
+      <noscript><p>Enable JavaScript to step through Alex’s example. The three milestone requirements are listed above.</p></noscript>
+    </main>
+
+    <details class="advanced">
+    <summary>How the calculation works · technical notes and simulator</summary>
+    <p class="muted">This is an illustration, not a live member record. Actual limits are set on the active tier records.
+      The local test data confirms Silver (250/5) and Gold (400/7); Platinum (600/10) is the example used here, not a verified org setting.
+      The tenure calculation is present locally; the final Lifetime award routine is referenced but not included.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">1. Architecture &amp; Pipeline</button>
+      <button class="tab-btn" data-tab="tenure">2. Tenure Rules &amp; CMDT</button>
+      <button class="tab-btn" data-tab="simulator">3. Interactive Simulator</button>
+      <button class="tab-btn" data-tab="scenarios">4. Walkthrough Scenarios</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div class="card">
+        <h2>End-to-End Execution Order per Member</h2>
+        <p class="muted">
+          Inside <code>TierAssessmentEventTriggerHandler.processIndividualMemberTierAssessment()</code>, every member assessment runs in a strict sequence so that updated Lifetime Nights and Tenure are available in-memory before Lifetime Tiers are evaluated.
+        </p>
+
+        <div class="pipeline">
+          <div class="step">
+            <div class="step-num">STEP 01</div>
+            <h4>Regular Tier Transition</h4>
+            <p><code>evaluateTierTransition()</code> compares all qualifying sources — including the member's <em>existing</em> Lifetime Tier's regular-tier equivalent (<code>SOURCE_LIFETIME</code>, expires <code>2150-01-31</code>).</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 02</div>
+            <h4>Lifetime Nights Update</h4>
+            <p><code>updateMemberNightsFields()</code> computes <code>Lifetime_Nights__c = max(0, TotalPointsAccrued - TotalPointsRedeemed)</code> from EQN currency and updates the wrapper map in-memory.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 03</div>
+            <h4>Tenure Update / Clawback</h4>
+            <p><code>updateMemberTenureOnUpgrade()</code> increments tenure on upgrades (cascading to lower tiers) or reverses same-year credits on non-<code>YEAR_END</code> downgrades, syncing <code>memberWrapper.getMember()</code>.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 04</div>
+            <h4>Lifetime Tier Evaluation</h4>
+            <p><code>TierAssessmentLifetimeResolver.evaluateLifetimeTiers()</code> runs an upgrade-only check using <code>Lifetime_Nights__c &gt;= LEQN_Min__c</code> AND <code>Elite_*_Tenure__c &gt;= *_Tenure_Min__c</code>.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 05</div>
+            <h4>Regular Tier Reconciliation</h4>
+            <p><code>reconcileRegularTierWithLifetimeTier()</code> ensures that if a higher Lifetime Tier was just earned, the member's regular tier is promoted to at least its regular-tier equivalent (expiring <code>2150-01-31</code>).</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <strong>Repository Note:</strong> <code>TierAssessmentLifetimeResolver.cls</code> is not present in this local retrieval, but its exact call sequence (<code>TierAssessmentEventTriggerHandler</code>), threshold &amp; tenure lookups (<code>TierAssessmentEventUtility</code>), data queries (<code>TierAssessmentEventDataService</code>), and CMDT mappings (<code>Loyalty_Tier_Tenure_Configuration__mdt</code>) are all present and reflected here.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lifetime Tier Qualification Criteria</h2>
+        <p class="muted">
+          Lifetime tiers live in the <code>Lifetime Tiers</code> <code>LoyaltyTierGroup</code>. Each tier maps its tenure threshold via <code>TierAssessmentEventUtility.LIFETIME_TIER_TO_TENURE_MIN_FIELD_MAP</code> and reads the member's tenure via <code>Loyalty_Tier_Tenure_Configuration__mdt</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lifetime Tier</th>
+                <th>Seq #</th>
+                <th>Min Lifetime Nights (<code>LEQN_Min__c</code>)</th>
+                <th>Tenure Threshold Field</th>
+                <th>Member Tenure Field (CMDT)</th>
+                <th>Regular Tier Equivalent (<code>Derived_Level_Type_Id__c</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-silver">Lifetime Silver Elite</span></td>
+                <td>1100</td>
+                <td>250 nights</td>
+                <td><code>Silver_Tenure_Min__c</code> (5 yrs)</td>
+                <td><code>Elite_Silver_Tenure__c</code></td>
+                <td><code>SLR</code> → Silver Elite (exp <code>2150-01-31</code>)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-gold">Lifetime Gold Elite</span></td>
+                <td>1200</td>
+                <td>400 nights</td>
+                <td><code>Gold_Tenure_Min__c</code> (7 yrs)</td>
+                <td><code>Elite_Gold_Tenure__c</code></td>
+                <td><code>GLD</code> → Gold Elite (exp <code>2150-01-31</code>)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-platinum">Lifetime Platinum Elite</span></td>
+                <td>1300</td>
+                <td>600 nights</td>
+                <td><code>Platinum_Tenure_Min__c</code> (10 yrs)</td>
+                <td><code>Elite_Platinum_Tenure__c</code></td>
+                <td><code>PLT</code> → Platinum Elite (exp <code>2150-01-31</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TENURE RULES -->
+    <section id="tab-tenure" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Upgrade Path: <code>applyTenureIncrements()</code></h2>
+          <p class="muted">Triggered when <code>newTier.SequenceNumber &gt; originalTier.SequenceNumber</code>.</p>
+          <div class="formula-box">
+yearsAtCurrentTier = max(0, floor(originalEffectiveDate.daysBetween(today) / 365.25))
+newTenure = currentTenure + config.Tenure_Increment_Counter__c + yearsAtCurrentTier
+          </div>
+          <ul class="trace-list" style="margin-top: 12px;">
+            <li class="trace-item info"><strong>Same-Level Guard:</strong> Exits immediately if <code>newTier.Derived_Level_Type_Id__c == originalTier.Derived_Level_Type_Id__c</code> (e.g., Gold Referral → Gold Earn does not double-credit).</li>
+            <li class="trace-item pass"><strong>Cascading Credit:</strong> Loops over all CMDT configs where <code>config.Sequence_Number__c &lt;= newTier.SequenceNumber</code>. Upgrading to Platinum credits Silver, Gold, and Platinum tenure!</li>
+            <li class="trace-item skip"><strong>Per-Tier Per-Year Cap:</strong> Skips any tenure field whose <code>Elite_*_Tenure_Last_Credited_Date__c</code> is already in the current calendar year.</li>
+            <li class="trace-item info"><strong>Single-Write Deduplication:</strong> Checks <code>!memberToUpdate.getPopulatedFieldsAsMap().containsKey(tenureFieldName)</code> so shared fields (e.g., Platinum &amp; Titanium both map to <code>Elite_Platinum_Tenure__c</code>) are incremented only once.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Downgrade Path: <code>applyTenureDecrements()</code></h2>
+          <p class="muted">Triggered when <code>newTier.SequenceNumber &lt; originalTier.SequenceNumber</code> AND <code>!isYearEndAssessment()</code>.</p>
+          <div class="formula-box">
+newTenure = max(0, currentTenure - config.Tenure_Increment_Counter__c)
+lastCreditedDate = null
+          </div>
+          <ul class="trace-list" style="margin-top: 12px;">
+            <li class="trace-item pass"><strong>Year-End Carve-Out:</strong> Completely skipped during <code>YEAR_END</code> batch assessments — annual tier drops never claw back earned tenure.</li>
+            <li class="trace-item down"><strong>Scoped Range:</strong> Only affects CMDT configs strictly above the new tier and up to the original tier (<code>newSeq &lt; configSeq &lt;= origSeq</code>) and where <code>config.Tier_Level__c != newTier.Level_Id__c</code>.</li>
+            <li class="trace-item skip"><strong>Same-Year Only:</strong> Only decrements if <code>lastCreditedDate.year() == currentYear</code>. Prior-year tenure is never touched.</li>
+            <li class="trace-item info"><strong>Re-Creditable:</strong> Clearing <code>lastCreditedDate = null</code> allows the member to earn that year's tenure again if they re-qualify later in the same year.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Custom Metadata: <code>Loyalty_Tier_Tenure_Configuration__mdt</code></h2>
+        <p class="muted">All 11 metadata records loaded by <code>TierAssessmentEventDataService.fetchLoyaltyTierTenureMetadata()</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CMDT Label</th>
+                <th><code>Sequence_Number__c</code></th>
+                <th><code>Tier_Level__c</code></th>
+                <th><code>Tenure_Field_Mapping__c</code></th>
+                <th><code>Tenure_increment_Counter__c</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Marriott Bonvoy Silver Elite Referral</td><td>200</td><td><code>S</code></td><td><code>Elite_Silver_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Silver Elite</td><td>250</td><td><code>S</code></td><td><code>Elite_Silver_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Gold Elite Referral</td><td>300</td><td><code>G</code></td><td><code>Elite_Gold_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Gold Elite</td><td>350</td><td><code>G</code></td><td><code>Elite_Gold_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Platinum Elite Referral</td><td>400</td><td><code>P</code></td><td><code>Elite_Platinum_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Platinum Elite</td><td>450</td><td><code>P</code></td><td><code>Elite_Platinum_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Titanium Elite Referral</td><td>500</td><td><code>P</code></td><td><code>Elite_Platinum_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Titanium Elite</td><td>550</td><td><code>P</code></td><td><code>Elite_Platinum_Tenure__c</code></td><td>1</td></tr>
+              <tr><td>Marriott Bonvoy Lifetime Silver Elite</td><td>1100</td><td><code>S</code></td><td><code>Elite_Silver_Tenure__c</code></td><td><em>null</em></td></tr>
+              <tr><td>Marriott Bonvoy Lifetime Gold Elite</td><td>1200</td><td><code>G</code></td><td><code>Elite_Gold_Tenure__c</code></td><td><em>null</em></td></tr>
+              <tr><td>Marriott Bonvoy Lifetime Platinum Elite</td><td>1300</td><td><code>P</code></td><td><code>Elite_Platinum_Tenure__c</code></td><td><em>null</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE SIMULATOR -->
+    <section id="tab-simulator" class="panel">
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Member State Inputs</h2>
+
+          <div class="form-group">
+            <label for="simOpType">Operation Type</label>
+            <select id="simOpType">
+              <option value="Earn">Earn / Real-Time Assessment</option>
+              <option value="Year End">Year End Batch (YEAR_END)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="simOrigTier">Original Regular Tier</label>
+              <select id="simOrigTier"></select>
+            </div>
+            <div class="form-group">
+              <label for="simNewTier">New Regular Tier</label>
+              <select id="simNewTier"></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="simEffDate">Original Tier Effective Date</label>
+            <input type="date" id="simEffDate" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="simAccrued">EQN Total Accrued</label>
+              <input type="number" id="simAccrued" min="0" value="260" />
+            </div>
+            <div class="form-group">
+              <label for="simRedeemed">EQN Total Redeemed</label>
+              <input type="number" id="simRedeemed" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="simCurrLifetime">Current Lifetime Tier</label>
+            <select id="simCurrLifetime">
+              <option value="0">None</option>
+              <option value="1100">Lifetime Silver Elite</option>
+              <option value="1200">Lifetime Gold Elite</option>
+              <option value="1300">Lifetime Platinum Elite</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Current Tenure &amp; Same-Year Credit Flags</label>
+            <div class="form-row" style="margin-bottom:8px;">
+              <div>
+                <input type="number" id="simSilverTenure" min="0" value="4" />
+                <label class="check-row"><input type="checkbox" id="simSilverCredited" /> Silver credited this yr</label>
+              </div>
+              <div>
+                <input type="number" id="simGoldTenure" min="0" value="0" />
+                <label class="check-row"><input type="checkbox" id="simGoldCredited" /> Gold credited this yr</label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <input type="number" id="simPlatTenure" min="0" value="0" />
+                <label class="check-row"><input type="checkbox" id="simPlatCredited" /> Platinum credited this yr</label>
+              </div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Live Evaluation Output</h2>
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="kpi-label">Lifetime Nights</div>
+                <div class="kpi-val" id="outLifetimeNights">260</div>
+                <div class="kpi-sub">Accrued - Redeemed</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Years at Orig Tier</div>
+                <div class="kpi-val" id="outYearsAtTier">0</div>
+                <div class="kpi-sub">floor(days / 365.25)</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Resulting Lifetime Tier</div>
+                <div class="kpi-val" id="outLifetimeTier" style="font-size:16px;">Lifetime Silver Elite</div>
+                <div class="kpi-sub" id="outLifetimeStatus">Upgraded</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Final Regular Tier</div>
+                <div class="kpi-val" id="outFinalRegular" style="font-size:16px;">Gold Elite</div>
+                <div class="kpi-sub" id="outRegularExp">Normal expiration</div>
+              </div>
+            </div>
+
+            <h3>Updated Tenure Counters</h3>
+            <div class="kpi-grid" style="margin-top:8px;">
+              <div class="kpi">
+                <div class="kpi-label">Silver Tenure</div>
+                <div class="kpi-val" id="outSilverTenure">5 yrs</div>
+                <div class="kpi-sub" id="outSilverDelta">+1 (credited today)</div>
+                <div class="progress-bar"><div class="progress-fill" id="barSilver" style="background:var(--silver);width:100%;"></div></div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Gold Tenure</div>
+                <div class="kpi-val" id="outGoldTenure">1 yr</div>
+                <div class="kpi-sub" id="outGoldDelta">+1 (credited today)</div>
+                <div class="progress-bar"><div class="progress-fill" id="barGold" style="background:var(--gold);width:14%;"></div></div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Platinum Tenure</div>
+                <div class="kpi-val" id="outPlatTenure">0 yrs</div>
+                <div class="kpi-sub" id="outPlatDelta">No change</div>
+                <div class="progress-bar"><div class="progress-fill" id="barPlat" style="background:var(--platinum);width:0%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Execution Trace</h2>
+            <ul class="trace-list" id="outTrace"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCENARIOS -->
+    <section id="tab-scenarios" class="panel">
+      <div class="card">
+        <h2>Pre-Built Implementation Scenarios</h2>
+        <p class="muted">Click <strong>Run in Simulator</strong> on any scenario to load its exact inputs and inspect the step-by-step trace.</p>
+      </div>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+    </section>
+    </details>
+  </div>
+
+  <script>
+    const TODAY = new Date();
+    const CURRENT_YEAR = TODAY.getFullYear();
+
+    const REGULAR_TIERS = [
+      { id: 'MRD', name: 'Member', seq: 100, levelId: 'M', derived: 'MRD' },
+      { id: 'SAR', name: 'Silver Elite Referral', seq: 200, levelId: 'S', derived: 'SLR' },
+      { id: 'SLR', name: 'Silver Elite', seq: 250, levelId: 'S', derived: 'SLR' },
+      { id: 'GAR', name: 'Gold Elite Referral', seq: 300, levelId: 'G', derived: 'GLD' },
+      { id: 'GLD', name: 'Gold Elite', seq: 350, levelId: 'G', derived: 'GLD' },
+      { id: 'PAR', name: 'Platinum Elite Referral', seq: 400, levelId: 'P', derived: 'PLT' },
+      { id: 'PLT', name: 'Platinum Elite', seq: 450, levelId: 'P', derived: 'PLT' },
+      { id: 'TAR', name: 'Titanium Elite Referral', seq: 500, levelId: 'P', derived: 'TIT' },
+      { id: 'TIT', name: 'Titanium Elite', seq: 550, levelId: 'P', derived: 'TIT' },
+      { id: 'AMB', name: 'Ambassador Elite', seq: 650, levelId: 'A', derived: 'AMB' }
+    ];
+
+    const CMDT_CONFIGS = [
+      { label: 'Silver Elite Referral', seq: 200, levelId: 'S', field: 'silver', inc: 1 },
+      { label: 'Silver Elite', seq: 250, levelId: 'S', field: 'silver', inc: 1 },
+      { label: 'Gold Elite Referral', seq: 300, levelId: 'G', field: 'gold', inc: 1 },
+      { label: 'Gold Elite', seq: 350, levelId: 'G', field: 'gold', inc: 1 },
+      { label: 'Platinum Elite Referral', seq: 400, levelId: 'P', field: 'plat', inc: 1 },
+      { label: 'Platinum Elite', seq: 450, levelId: 'P', field: 'plat', inc: 1 },
+      { label: 'Titanium Elite Referral', seq: 500, levelId: 'P', field: 'plat', inc: 1 },
+      { label: 'Titanium Elite', seq: 550, levelId: 'P', field: 'plat', inc: 1 }
+    ];
+
+    const LIFETIME_TIERS = [
+      { seq: 1100, name: 'Lifetime Silver Elite', minNights: 250, minTenure: 5, field: 'silver', eqRegularId: 'SLR', eqRegularSeq: 250, eqRegularName: 'Silver Elite' },
+      { seq: 1200, name: 'Lifetime Gold Elite', minNights: 400, minTenure: 7, field: 'gold', eqRegularId: 'GLD', eqRegularSeq: 350, eqRegularName: 'Gold Elite' },
+      { seq: 1300, name: 'Lifetime Platinum Elite', minNights: 600, minTenure: 10, field: 'plat', eqRegularId: 'PLT', eqRegularSeq: 450, eqRegularName: 'Platinum Elite' }
+    ];
+
+    function isoDateYearsAgo(years) {
+      // Apex compares calendar dates, not times of day. Choose enough days for
+      // the example to contain the stated number of full 365.25-day years.
+      const days = Math.ceil(years * 365.25);
+      return new Date(todayDay - days * 86400000).toISOString().slice(0, 10);
+    }
+
+    const todayDay = Date.UTC(CURRENT_YEAR, TODAY.getMonth(), TODAY.getDate());
+    const SCENARIOS = [
+      {
+        title: '1. Cascading Upgrade Unlocks Lifetime Silver',
+        badge: 'Upgrade + Lifetime',
+        badgeClass: 'badge-green',
+        desc: 'A Member with 260 lifetime nights and 4 yrs Silver tenure jumps directly to Gold Elite. Both Silver (+1 → 5) and Gold (+1 → 1) increment, immediately unlocking Lifetime Silver Elite.',
+        input: { opType: 'Earn', origTier: 'MRD', newTier: 'GLD', effDate: isoDateYearsAgo(0), accrued: 260, redeemed: 0, currLifetime: '0', silver: 4, gold: 0, plat: 0, silverCred: false, goldCred: false, platCred: false }
+      },
+      {
+        title: '2. Per-Tier Per-Year Cap (Same-Year Double Upgrade)',
+        badge: 'Cap Guard',
+        badgeClass: 'badge-amber',
+        desc: 'Member already upgraded to Gold earlier this year (Silver & Gold credited this year). Now upgrading Gold → Platinum only increments Platinum tenure; Silver & Gold are skipped.',
+        input: { opType: 'Earn', origTier: 'GLD', newTier: 'PLT', effDate: isoDateYearsAgo(0), accrued: 520, redeemed: 0, currLifetime: '1100', silver: 6, gold: 6, plat: 3, silverCred: true, goldCred: true, platCred: false }
+      },
+      {
+        title: '3. Multi-Year Effective Date Catch-Up → Lifetime Gold',
+        badge: 'Effective Date Math',
+        badgeClass: 'badge-gold',
+        desc: 'Member held Silver Elite for 2+ full years before upgrading to Gold Elite with 420 lifetime nights and 4 yrs Gold tenure. yearsAtCurrentTier = 2 adds +3 (1 + 2) to Gold tenure → 7 yrs, unlocking Lifetime Gold.',
+        input: { opType: 'Earn', origTier: 'SLR', newTier: 'GLD', effDate: isoDateYearsAgo(2), accrued: 420, redeemed: 0, currLifetime: '1100', silver: 8, gold: 4, plat: 0, silverCred: true, goldCred: false, platCred: false }
+      },
+      {
+        title: '4. Real-Time Downgrade Clawback (Earn Reversal)',
+        badge: 'Clawback',
+        badgeClass: 'badge-red',
+        desc: 'A stay reversal downgrades Platinum → Gold in the same calendar year Platinum was credited. Platinum tenure decrements by 1 and its Last Credited Date is cleared; Silver & Gold remain untouched.',
+        input: { opType: 'Earn', origTier: 'PLT', newTier: 'GLD', effDate: isoDateYearsAgo(0), accrued: 310, redeemed: 10, currLifetime: '1100', silver: 6, gold: 4, plat: 5, silverCred: true, goldCred: true, platCred: true }
+      },
+      {
+        title: '5. Year-End Downgrade & Lifetime Platinum Floor',
+        badge: 'Year End Protection',
+        badgeClass: 'badge-platinum',
+        desc: 'At Year End, an Ambassador Elite drops to Member on annual nights, but has 620 lifetime nights & 10 yrs Platinum tenure. Tenure clawback is skipped (YEAR_END), Lifetime Platinum is awarded, and regular tier is protected at Platinum Elite (exp 2150-01-31).',
+        input: { opType: 'Year End', origTier: 'AMB', newTier: 'MRD', effDate: isoDateYearsAgo(0), accrued: 620, redeemed: 0, currLifetime: '1200', silver: 12, gold: 11, plat: 10, silverCred: false, goldCred: false, platCred: true }
+      },
+      {
+        title: '6. Referral → Earn Same Derived Level Guard',
+        badge: 'No Double Credit',
+        badgeClass: 'badge-silver',
+        desc: 'Member moves from Gold Elite Referral (seq 300, Derived=GLD) to Gold Elite Earn (seq 350, Derived=GLD). Because Derived_Level_Type_Id__c matches, applyTenureIncrements exits early with zero tenure change.',
+        input: { opType: 'Earn', origTier: 'GAR', newTier: 'GLD', effDate: isoDateYearsAgo(0), accrued: 180, redeemed: 0, currLifetime: '0', silver: 3, gold: 2, plat: 0, silverCred: false, goldCred: false, platCred: false }
+      }
+    ];
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Populate tier dropdowns
+    const origSel = document.getElementById('simOrigTier');
+    const newSel = document.getElementById('simNewTier');
+    REGULAR_TIERS.forEach(t => {
+      const opt1 = new Option(`${t.name} (Seq ${t.seq}, ${t.derived})`, t.id);
+      const opt2 = new Option(`${t.name} (Seq ${t.seq}, ${t.derived})`, t.id);
+      origSel.add(opt1);
+      newSel.add(opt2);
+    });
+    origSel.value = 'MRD';
+    newSel.value = 'GLD';
+    document.getElementById('simEffDate').value = isoDateYearsAgo(0);
+
+    // Render Scenarios
+    const scenarioGrid = document.getElementById('scenarioGrid');
+    SCENARIOS.forEach((sc, idx) => {
+      const card = document.createElement('div');
+      card.className = 'scenario-card';
+      card.innerHTML = `
+        <div>
+          <span class="badge ${sc.badgeClass}" style="margin-bottom:8px;">${sc.badge}</span>
+          <h3>${sc.title}</h3>
+          <p class="muted" style="margin-top:6px;">${sc.desc}</p>
+        </div>
+        <button class="btn-primary" data-scenario="${idx}">Run in Simulator →</button>
+      `;
+      scenarioGrid.appendChild(card);
+    });
+
+    scenarioGrid.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-scenario]');
+      if (!btn) return;
+      const sc = SCENARIOS[Number(btn.dataset.scenario)];
+      loadScenario(sc.input);
+      document.querySelector('.tab-btn[data-tab="simulator"]').click();
+    });
+
+    function loadScenario(inp) {
+      document.getElementById('simOpType').value = inp.opType;
+      document.getElementById('simOrigTier').value = inp.origTier;
+      document.getElementById('simNewTier').value = inp.newTier;
+      document.getElementById('simEffDate').value = inp.effDate;
+      document.getElementById('simAccrued').value = inp.accrued;
+      document.getElementById('simRedeemed').value = inp.redeemed;
+      document.getElementById('simCurrLifetime').value = inp.currLifetime;
+      document.getElementById('simSilverTenure').value = inp.silver;
+      document.getElementById('simGoldTenure').value = inp.gold;
+      document.getElementById('simPlatTenure').value = inp.plat;
+      document.getElementById('simSilverCredited').checked = inp.silverCred;
+      document.getElementById('simGoldCredited').checked = inp.goldCred;
+      document.getElementById('simPlatCredited').checked = inp.platCred;
+      runSimulation();
+    }
+
+    function runSimulation() {
+      const opType = document.getElementById('simOpType').value;
+      const origTier = REGULAR_TIERS.find(t => t.id === origSel.value);
+      const newTier = REGULAR_TIERS.find(t => t.id === newSel.value);
+      const effDateStr = document.getElementById('simEffDate').value;
+      const accrued = Math.max(0, Number(document.getElementById('simAccrued').value) || 0);
+      const redeemed = Math.max(0, Number(document.getElementById('simRedeemed').value) || 0);
+      const currLifetimeSeq = Number(document.getElementById('simCurrLifetime').value);
+
+      const tenure = {
+        silver: Math.max(0, Number(document.getElementById('simSilverTenure').value) || 0),
+        gold: Math.max(0, Number(document.getElementById('simGoldTenure').value) || 0),
+        plat: Math.max(0, Number(document.getElementById('simPlatTenure').value) || 0)
+      };
+      const credited = {
+        silver: document.getElementById('simSilverCredited').checked,
+        gold: document.getElementById('simGoldCredited').checked,
+        plat: document.getElementById('simPlatCredited').checked
+      };
+
+      displayAssessment(assess({ opType, origTier, newTier, effDateStr, accrued, redeemed, currLifetimeSeq,
+        tenure, credited }, todayDay));
+    }
+
+    // Both views use the same assessment. Tenure and stamp flags belong to this
+    // assessment only; the walkthrough copies its previous state at each stop.
+    function assess({ opType, origTier, newTier, effDateStr, accrued, redeemed, currLifetimeSeq,
+      tenure, credited }, asOfDay) {
+      const isYearEnd = opType === 'Year End';
+      const year = new Date(asOfDay).getUTCFullYear();
+      const trace = [];
+
+      // Step 1: Lifetime Nights
+      const lifetimeNights = Math.max(0, accrued - redeemed);
+      trace.push({
+        cls: 'info',
+        text: `<strong>Step 1 — Lifetime Nights:</strong> <code>max(0, ${accrued} - ${redeemed}) = ${lifetimeNights}</code> nights written to <code>Lifetime_Nights__c</code> and wrapper map.`
+      });
+
+      // Years at current tier
+      let yearsAtTier = 0;
+      if (effDateStr) {
+        const daysBetween = (asOfDay - Date.parse(effDateStr)) / 86400000;
+        yearsAtTier = Math.max(0, Math.floor(daysBetween / 365.25));
+      }
+
+      // Step 2: Tenure Update
+      const updatedFields = new Set();
+      const deltas = { silver: 'No change', gold: 'No change', plat: 'No change' };
+
+      if (newTier.seq > origTier.seq) {
+        if (newTier.derived === origTier.derived) {
+          trace.push({
+            cls: 'skip',
+            text: `<strong>Step 2 — Tenure Upgrade Skipped:</strong> <code>${origTier.name}</code> → <code>${newTier.name}</code> share the same <code>Derived_Level_Type_Id__c</code> (<code>${newTier.derived}</code>).`
+          });
+        } else {
+          trace.push({
+            cls: 'info',
+            text: `<strong>Step 2 — Tenure Upgrade Path:</strong> <code>${origTier.name}</code> (Seq ${origTier.seq}) → <code>${newTier.name}</code> (Seq ${newTier.seq}). <code>yearsAtCurrentTier = ${yearsAtTier}</code>.`
+          });
+          CMDT_CONFIGS.forEach(cfg => {
+            if (cfg.seq > newTier.seq) return;
+            if (updatedFields.has(cfg.field)) return;
+            if (credited[cfg.field]) {
+              trace.push({
+                cls: 'skip',
+                text: `Skipped <code>${cfg.field}</code> (${cfg.label}): already credited in ${year}.`
+              });
+              updatedFields.add(cfg.field);
+              return;
+            }
+            const inc = cfg.inc + yearsAtTier;
+            tenure[cfg.field] += inc;
+            credited[cfg.field] = true;
+            updatedFields.add(cfg.field);
+            deltas[cfg.field] = `+${inc} (credited today)`;
+            trace.push({
+              cls: 'pass',
+              text: `Incremented <code>${cfg.field}</code> tenure by <strong>+${inc}</strong> (${cfg.inc} base + ${yearsAtTier} yrs at tier) → <strong>${tenure[cfg.field]} yrs</strong>. Stamped Last Credited Date = today.`
+            });
+          });
+        }
+      } else if (newTier.seq < origTier.seq) {
+        if (isYearEnd) {
+          trace.push({
+            cls: 'pass',
+            text: `<strong>Step 2 — Tenure Clawback Skipped:</strong> Operation type is <code>YEAR_END</code>; annual downgrades never reverse tenure.`
+          });
+        } else {
+          trace.push({
+            cls: 'down',
+            text: `<strong>Step 2 — Tenure Downgrade Clawback:</strong> <code>${origTier.name}</code> (Seq ${origTier.seq}) → <code>${newTier.name}</code> (Seq ${newTier.seq}) on real-time Earn assessment.`
+          });
+          CMDT_CONFIGS.forEach(cfg => {
+            if (cfg.seq <= newTier.seq || cfg.seq > origTier.seq) return;
+            if (cfg.levelId === newTier.levelId) return;
+            if (updatedFields.has(cfg.field)) return;
+            if (!credited[cfg.field]) {
+              trace.push({
+                cls: 'skip',
+                text: `Kept <code>${cfg.field}</code> tenure untouched: not credited in ${year}.`
+              });
+              updatedFields.add(cfg.field);
+              return;
+            }
+            const before = tenure[cfg.field];
+            tenure[cfg.field] = Math.max(0, tenure[cfg.field] - cfg.inc);
+            credited[cfg.field] = false;
+            updatedFields.add(cfg.field);
+            deltas[cfg.field] = `-${before - tenure[cfg.field]} (date cleared)`;
+            trace.push({
+              cls: 'down',
+              text: `Decremented <code>${cfg.field}</code> tenure from ${before} → <strong>${tenure[cfg.field]} yrs</strong> and cleared Last Credited Date.`
+            });
+          });
+        }
+      } else {
+        trace.push({
+          cls: 'skip',
+          text: `<strong>Step 2 — No Tier Change:</strong> Original and New tier are identical (<code>${origTier.name}</code>); tenure helper does not run.`
+        });
+      }
+
+      // Step 3: Lifetime Tier Evaluation (upgrade-only)
+      let highestQualifyingLT = null;
+      LIFETIME_TIERS.forEach(lt => {
+        const nightsOk = lifetimeNights >= lt.minNights;
+        const tenureOk = tenure[lt.field] >= lt.minTenure;
+        if (nightsOk && tenureOk) {
+          highestQualifyingLT = lt;
+        }
+      });
+
+      let finalLT = LIFETIME_TIERS.find(lt => lt.seq === currLifetimeSeq) || null;
+      let ltStatus = 'Unchanged';
+      if (highestQualifyingLT && (!finalLT || highestQualifyingLT.seq > finalLT.seq)) {
+        finalLT = highestQualifyingLT;
+        ltStatus = 'Upgraded!';
+        trace.push({
+          cls: 'pass',
+          text: `<strong>Step 3 — Lifetime Tier Upgraded:</strong> Qualified for <strong>${finalLT.name}</strong> (${lifetimeNights} &ge; ${finalLT.minNights} nights AND ${tenure[finalLT.field]} &ge; ${finalLT.minTenure} yrs ${finalLT.field} tenure).`
+        });
+      } else {
+        trace.push({
+          cls: 'info',
+          text: `<strong>Step 3 — Lifetime Tier Evaluation:</strong> ${finalLT ? `Retains <strong>${finalLT.name}</strong> (upgrade-only).` : 'No Lifetime Tier threshold met yet.'}`
+        });
+      }
+
+      // Step 4: Regular Tier Reconciliation
+      let finalRegularName = newTier.name;
+      let regularExp = isYearEnd ? `Jan 31, ${year + 1} (Year End)` : `Jan 31, ${year + 2} (Earn)`;
+      if (finalLT && finalLT.eqRegularSeq > newTier.seq) {
+        finalRegularName = finalLT.eqRegularName;
+        regularExp = 'Jan 31, 2150 (Lifetime Floor)';
+        trace.push({
+          cls: 'pass',
+          text: `<strong>Step 4 — Regular Tier Reconciled:</strong> Promoted regular tier from <code>${newTier.name}</code> → <strong>${finalRegularName}</strong> with non-expiring date <code>2150-01-31</code>.`
+        });
+      } else {
+        trace.push({
+          cls: 'info',
+          text: `<strong>Step 4 — Regular Tier Reconciliation:</strong> Regular tier <strong>${finalRegularName}</strong> is already at or above the Lifetime equivalent.`
+        });
+      }
+
+      return { lifetimeNights, yearsAtTier, finalLT, ltStatus, finalRegularName, regularExp, tenure, credited, deltas, trace };
+    }
+
+    function displayAssessment({ lifetimeNights, yearsAtTier, finalLT, ltStatus, finalRegularName, regularExp, tenure, deltas, trace }) {
+      document.getElementById('outLifetimeNights').textContent = lifetimeNights;
+      document.getElementById('outYearsAtTier').textContent = yearsAtTier;
+      document.getElementById('outLifetimeTier').textContent = finalLT ? finalLT.name : 'None';
+      document.getElementById('outLifetimeStatus').textContent = ltStatus;
+      document.getElementById('outFinalRegular').textContent = finalRegularName;
+      document.getElementById('outRegularExp').textContent = regularExp;
+
+      document.getElementById('outSilverTenure').textContent = `${tenure.silver} yrs`;
+      document.getElementById('outSilverDelta').textContent = deltas.silver;
+      document.getElementById('barSilver').style.width = `${Math.min(100, (tenure.silver / 5) * 100)}%`;
+
+      document.getElementById('outGoldTenure').textContent = `${tenure.gold} yrs`;
+      document.getElementById('outGoldDelta').textContent = deltas.gold;
+      document.getElementById('barGold').style.width = `${Math.min(100, (tenure.gold / 7) * 100)}%`;
+
+      document.getElementById('outPlatTenure').textContent = `${tenure.plat} yrs`;
+      document.getElementById('outPlatDelta').textContent = deltas.plat;
+      document.getElementById('barPlat').style.width = `${Math.min(100, (tenure.plat / 10) * 100)}%`;
+
+      const traceEl = document.getElementById('outTrace');
+      traceEl.innerHTML = trace.map(item => `<li class="trace-item ${item.cls}">${item.text}</li>`).join('');
+    }
+
+    document.querySelectorAll('#tab-simulator select, #tab-simulator input').forEach(el => {
+      el.addEventListener('input', runSimulation);
+      el.addEventListener('change', runSimulation);
+    });
+
+    // One member, not seven independent presets. Nights are sample net lifetime
+    // balances; the regular tier at each assessment is the input, not a result of those nights.
+    const journey = [
+      { date: '2020-03-01', regular: 'SLR', nights: 10, goal: 0, title: 'Alex earns Silver for the first time',
+        story: 'Alex joined this year. Moving from Member to Silver adds the first Silver year. Gold and Platinum are still at zero.' },
+      { date: '2020-09-10', regular: 'GLD', nights: 25, goal: 0, title: 'Gold adds a Gold year, not a second Silver year',
+        story: 'Alex moves up to regular Gold later that same year. Gold goes from 0 to 1. Silver stays at 1 because it was already credited this calendar year.' },
+      { date: '2023-10-10', regular: 'PLT', nights: 170, goal: 0, title: 'The years are there. The nights aren’t yet.',
+        story: 'After three full years at Gold, Alex moves up to regular Platinum. The system adds 4 years (1 for the upgrade + 3 at Gold) to each eligible count. Silver goes from 1 to 5, Gold from 1 to 5, and Platinum from 0 to 4.' },
+      { date: '2025-02-05', regular: 'PLT', nights: 250, goal: 0, title: 'Night 250 earns Lifetime Silver',
+        story: 'Alex already has 5 credited Silver years. The 250th qualifying night meets the other requirement. Regular status stays Platinum; the new Lifetime status is Silver.' },
+      { date: '2027-12-30', regular: 'PLT', nights: 400, goal: 1, title: 'Why 400 nights alone don’t earn Lifetime Gold',
+        story: 'Alex still holds regular Platinum. More stays added nights, but staying at the same tier did not add another Gold year in this calculation. With 5 credited Gold years, Alex keeps Lifetime Silver.' },
+      { date: '2028-10-22', regular: 'TIT', nights: 475, goal: 1, title: 'A later upgrade earns Lifetime Gold',
+        story: 'Alex moves from regular Platinum to Titanium after five full years at Platinum. The upgrade adds 6 (1 + 5) to each eligible count. Gold rises from 5 to 11, above the 7 needed. Platinum reaches 10 too, but Alex still needs 125 nights for Lifetime Platinum.' },
+      { date: '2030-07-14', regular: 'TIT', nights: 600, goal: 2, title: 'Night 600 earns Lifetime Platinum',
+        story: 'Alex already has 10 credited Platinum years. The 600th qualifying night completes the pair. No new regular-tier upgrade is needed. Titanium was part of Alex’s example, not a requirement for Lifetime Platinum.' }
+    ];
+
+    function buildJourney() {
+      let prior = REGULAR_TIERS.find(t => t.id === 'MRD');
+      let effective = '2020-01-01', lastYear = '', lifetimeSeq = 0;
+      let tenure = { silver: 0, gold: 0, plat: 0 }, credited = {};
+      return journey.map(stop => {
+        const next = REGULAR_TIERS.find(t => t.id === stop.regular);
+        const year = stop.date.slice(0, 4);
+        const result = assess({ opType: 'Earn', origTier: prior, newTier: next, effDateStr: effective,
+          accrued: stop.nights, redeemed: 0, currLifetimeSeq: lifetimeSeq, tenure: { ...tenure },
+          credited: year === lastYear ? { ...credited } : {} }, Date.parse(stop.date));
+        if (next !== prior) effective = stop.date;
+        prior = next;
+        lastYear = year;
+        tenure = result.tenure;
+        credited = result.credited;
+        lifetimeSeq = result.finalLT?.seq ?? 0;
+        return result;
+      });
+    }
+
+    const snapshots = buildJourney();
+    let position = 0;
+    function showStep(index) {
+      position = index;
+      const stop = journey[index], result = snapshots[index], goal = LIFETIME_TIERS[stop.goal];
+      const tier = goal.eqRegularName.replace(' Elite', '');
+      const years = result.tenure[goal.field];
+      const missing = [];
+      if (stop.nights < goal.minNights) missing.push(`${goal.minNights - stop.nights} nights`);
+      if (years < goal.minTenure) missing.push(`${goal.minTenure - years} ${tier} years`);
+      document.getElementById('walkStep').textContent = `STEP ${index + 1} OF ${journey.length} · ${stop.date.slice(0, 4)}`;
+      document.getElementById('walkTitle').textContent = stop.title;
+      document.getElementById('walkStory').textContent = stop.story;
+      document.getElementById('walkRegular').textContent = result.finalRegularName.replace(' Elite', '');
+      document.getElementById('walkLifetime').textContent = result.finalLT?.name.replace(' Elite', '') ?? 'None yet';
+      document.getElementById('walkCheck').textContent = `For Lifetime ${tier}: ${stop.nights} nights (${goal.minNights} needed) and ${years} credited ${tier} ${years === 1 ? 'year' : 'years'} (${goal.minTenure} needed). ` +
+        (missing.length ? `Still needed: ${missing.join(' and ')}.` : 'Both requirements met.');
+      document.getElementById('back').disabled = index === 0;
+      document.getElementById('forward').textContent = index === journey.length - 1 ? 'Start again ↺' : 'Next step →';
+      document.querySelectorAll('[data-stop]').forEach(button => {
+        if (Number(button.dataset.stop) === index) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    document.getElementById('back').addEventListener('click', () => showStep(Math.max(0, position - 1)));
+    document.getElementById('forward').addEventListener('click', () => showStep((position + 1) % journey.length));
+    document.querySelectorAll('[data-stop]').forEach(button =>
+      button.addEventListener('click', () => showStep(Number(button.dataset.stop))));
+
+    runSimulation();
+    showStep(0);
+  </script>
+</body>
+</html>
