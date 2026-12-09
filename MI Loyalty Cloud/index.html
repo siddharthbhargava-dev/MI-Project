@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Marriott Uses Salesforce Loyalty Cloud</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #647086;
+      --paper: #f5f7fb;
+      --card: #ffffff;
+      --line: #dce2ec;
+      --brand: #7a1f2b;
+      --brand-soft: #f8eaed;
+      --cloud: #176f96;
+      --cloud-soft: #e6f4fa;
+      --custom: #74519a;
+      --custom-soft: #f1ebf8;
+      --good: #247451;
+      --good-soft: #e8f5ef;
+      --warn: #9a6416;
+      --warn-soft: #fff3da;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15px/1.55 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #65b8df;
+      outline-offset: 3px;
+    }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .hero {
+      background: #101829;
+      color: #fff;
+      padding: 46px 0 42px;
+    }
+    .eyebrow {
+      color: #efbdc4;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 9px 0 12px; font-size: clamp(30px, 5vw, 48px); line-height: 1.08; letter-spacing: -.025em; }
+    .hero p { margin: 0; max-width: 760px; color: #cbd4e4; font-size: 17px; }
+    .hero strong { color: #fff; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .tag.standard { color: var(--cloud); background: var(--cloud-soft); }
+    .tag.config { color: var(--good); background: var(--good-soft); }
+    .tag.custom { color: var(--custom); background: var(--custom-soft); }
+    .tag.analytics { color: var(--warn); background: var(--warn-soft); }
+    .hero .tag { border: 1px solid #40506b; color: #e7edf7; background: #1b2740; }
+
+    main { padding: 34px 0 60px; }
+    section { margin-bottom: 30px; }
+    h2 { margin: 0 0 8px; font-size: clamp(23px, 3vw, 30px); letter-spacing: -.015em; }
+    h3 { margin: 0; font-size: 17px; }
+    p { margin: 7px 0; }
+    .muted { color: var(--muted); }
+    .section-lead { max-width: 780px; color: var(--muted); margin-bottom: 18px; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .principle {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .principle .num { color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .principle h3 { margin-top: 4px; }
+    .principle p { color: var(--muted); font-size: 14px; }
+
+    .flow-shell {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .flow-step {
+      position: relative;
+      min-width: 0;
+      text-align: left;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+    }
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9aa5b7;
+      font-weight: 900;
+      z-index: 2;
+    }
+    .flow-step:hover, .flow-step.active { border-color: var(--brand); }
+    .flow-step.active { background: var(--brand-soft); }
+    .flow-step small { display: block; color: var(--brand); font-weight: 800; margin-bottom: 5px; }
+    .flow-step span { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .flow-detail {
+      margin-top: 16px;
+      border-left: 4px solid var(--brand);
+      background: #fafbfe;
+      padding: 14px 16px;
+      border-radius: 8px;
+    }
+    .flow-detail p { color: var(--muted); }
+    .object-line { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    code {
+      color: #34425c;
+      background: #edf1f7;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .scenario-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .scenario-menu, .scenario-stage {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .scenario-menu { padding: 10px; }
+    .scenario-menu button {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 11px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+    .scenario-menu button:hover { background: #f5f7fb; color: var(--ink); }
+    .scenario-menu button.active { color: #fff; background: var(--brand); font-weight: 700; }
+    .scenario-stage { padding: clamp(18px, 3vw, 28px); min-height: 350px; }
+    .scenario-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+    .scenario-head p { color: var(--muted); max-width: 650px; }
+    .step-track { display: flex; gap: 5px; margin: 20px 0; }
+    .step-dot { height: 6px; flex: 1; background: #e5e9f1; border-radius: 99px; }
+    .step-dot.done { background: var(--brand); }
+    .scenario-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 17px;
+      background: #fafbfe;
+    }
+    .scenario-card .where { color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .scenario-card h3 { margin-top: 5px; font-size: 21px; }
+    .creates { margin-top: 12px; color: var(--muted); }
+    .scenario-controls { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .scenario-controls button {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 13px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .scenario-controls button.primary { color: #fff; background: var(--brand); border-color: var(--brand); }
+    .scenario-controls button:disabled { opacity: .4; cursor: default; }
+    .outcome {
+      margin-top: 15px;
+      background: var(--good-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #1d5e43;
+    }
+
+    .ownership {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+    }
+    .ownership > div {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 19px;
+    }
+    .ownership ul { padding-left: 19px; margin-bottom: 0; }
+    .ownership li { margin: 7px 0; }
+    .note {
+      background: var(--warn-soft);
+      border-left: 4px solid #d59835;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #664616;
+      margin-top: 14px;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 18px;
+    }
+    summary { cursor: pointer; font-weight: 750; padding: 15px 0; }
+    .evidence { padding-bottom: 14px; color: var(--muted); }
+    .evidence li { margin: 6px 0; overflow-wrap: anywhere; }
+    footer { color: var(--muted); font-size: 12px; padding-top: 8px; }
+
+    @media (max-width: 850px) {
+      .principles { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -19px; transform: translateX(50%); }
+      .scenario-shell, .ownership { grid-template-columns: 1fr; }
+      .scenario-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 20px, 1120px); }
+      .hero { padding: 34px 0; }
+      .scenario-menu { grid-template-columns: 1fr; }
+      .scenario-head { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Marriott Bonvoy · Salesforce Loyalty Management</div>
+      <h1>How Marriott uses Loyalty Cloud</h1>
+      <p>Salesforce Loyalty Cloud provides the <strong>member, currency, journal, ledger, tier,
+        benefit and voucher foundation</strong>. Marriott adds APIs, stay orchestration,
+        event-driven processing and business-specific tier logic around that foundation.</p>
+      <ul class="hero-tags">
+        <li class="tag">Loyalty Cloud standard objects</li>
+        <li class="tag">Configured program processes</li>
+        <li class="tag">Marriott custom extensions</li>
+        <li class="tag">Data Cloud analytical lineage</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">The simplest way to think about it</h2>
+      <p class="section-lead">Marriott is not rebuilding a loyalty ledger. It uses Loyalty Cloud
+        as the system of record and transaction engine, then extends it for Bonvoy-specific
+        channels, stay rules, partner behavior and member experiences.</p>
+      <div class="principles">
+        <article class="principle">
+          <div class="num">01 · FOUNDATION</div>
+          <h3>Model the loyalty program</h3>
+          <p>Members, program currencies, tier groups, tiers, partners, benefits and vouchers use
+            Salesforce Loyalty Management entities.</p>
+          <span class="tag standard">Loyalty Cloud</span>
+        </article>
+        <article class="principle">
+          <div class="num">02 · TRANSACT</div>
+          <h3>Process earn and redemption</h3>
+          <p>Transaction Journals enter configured Loyalty Program Processes. Decision tables and
+            rules determine awards; ledgers preserve the auditable financial result.</p>
+          <span class="tag config">Configured rules</span>
+        </article>
+        <article class="principle">
+          <div class="num">03 · EXTEND</div>
+          <h3>Orchestrate the Bonvoy journey</h3>
+          <p>REST APIs, custom stay objects, Apex services, Flows and Platform Events coordinate
+            validation, tier assessment, partner links, post-processing and corrections.</p>
+          <span class="tag custom">Marriott extension</span>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="flowTitle">
+      <h2 id="flowTitle">Simplified end-to-end process</h2>
+      <p class="section-lead">Select any stage to see what the platform does and where Marriott extends it.</p>
+      <div class="flow-shell">
+        <div class="flow" role="group" aria-label="Loyalty workflow stages">
+          <button type="button" class="flow-step active" data-flow="0">
+            <small>1 · CONNECT</small><strong>Receive activity</strong>
+            <span>Enrollment, stay, event, partner or redemption request</span>
+          </button>
+          <button type="button" class="flow-step" data-flow="1">
+            <small>2 · RECORD</small><strong>Create the journal</strong>
+            <span>Member, stay and Transaction Journal context</span>
+          </button>
+          <button type="button" class="flow-step" data-flow="2">
+            <small>3 · DECIDE</small><strong>Apply rules</strong>
+            <span>Program Processes, decision tables and validation</span>
+          </button>
+          <button type="button" class="flow-step" data-flow="3">
+            <small>4 · ACCOUNT</small><strong>Post outcomes</strong>
+            <span>Ledgers, balances, tiers, benefits and vouchers</span>
+          </button>
+          <button type="button" class="flow-step" data-flow="4">
+            <small>5 · ENGAGE</small><strong>Expose and react</strong>
+            <span>Profile APIs, member events, reporting and corrections</span>
+          </button>
+        </div>
+        <div class="flow-detail" aria-live="polite">
+          <h3 id="flowDetailTitle">Receive activity</h3>
+          <p id="flowDetailBody">Marriott-facing APIs accept enrollment, stay, event and redemption requests. Partner links arrive through standard Salesforce object APIs. Validation and idempotency checks happen before financial processing.</p>
+          <div class="object-line" id="flowObjects"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="examplesTitle">
+      <h2 id="examplesTitle">See the workflows through simple examples</h2>
+      <p class="section-lead">Choose a member story, then step through what happens behind the scenes.</p>
+      <div class="scenario-shell">
+        <nav class="scenario-menu" id="scenarioMenu" aria-label="Workflow examples"></nav>
+        <article class="scenario-stage" aria-live="polite">
+          <div class="scenario-head">
+            <div>
+              <span class="tag standard" id="scenarioTag">Enrollment</span>
+              <h2 id="scenarioTitle">Maya joins Marriott Bonvoy</h2>
+              <p id="scenarioSummary">A channel submits Maya’s profile and requested membership details.</p>
+            </div>
+            <span class="tag custom" id="scenarioStepCount"></span>
+          </div>
+          <div class="step-track" id="stepTrack" aria-hidden="true"></div>
+          <div class="scenario-card">
+            <div class="where" id="stepWhere"></div>
+            <h3 id="stepTitle">Validate the enrollment request</h3>
+            <p id="stepBody"></p>
+            <p class="creates"><strong>Records / capability:</strong> <span id="stepCreates"></span></p>
+          </div>
+          <div class="outcome"><strong>Member outcome:</strong> <span id="scenarioOutcome"></span></div>
+          <div class="scenario-controls">
+            <button type="button" id="previousStep" disabled>← Previous</button>
+            <button type="button" class="primary" id="nextStep">Next step →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="ownershipTitle">
+      <h2 id="ownershipTitle">Clear ownership boundaries</h2>
+      <div class="ownership">
+        <div>
+          <h3>What Loyalty Cloud owns</h3>
+          <ul>
+            <li>Member identity inside the loyalty program and membership number</li>
+            <li>Program currencies, journals, ledgers and balance integrity</li>
+            <li>Tier groups, tier assignments, benefit definitions and vouchers</li>
+            <li>Configured Loyalty Program Processes for earn, events, ECA and redemption</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What Marriott extends</h3>
+          <ul>
+            <li>Channel-specific REST contracts and Bonvoy validation</li>
+            <li><code>Loyalty_Stay__c</code> and stay aggregation/post-processing</li>
+            <li>Custom tier source resolution and year-end logic</li>
+            <li>Partner linking, miles orchestration, monthly balance and event publication</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><strong>Data Cloud is downstream, not the transaction engine.</strong>
+        Repository mappings carry Loyalty entities into Home/DLO and SSOT models for analytics.
+        Operational balances, tiers and benefits remain anchored in Salesforce Loyalty Management.</div>
+    </section>
+
+    <section>
+      <details>
+        <summary>Implementation evidence and important caveats</summary>
+        <div class="evidence">
+          <ul>
+            <li><code>MemberEnrollmentApi.cls</code> uses <code>ConnectApi.LoyaltyManagementConnect.enrollIndividualMember</code>.</li>
+            <li><code>MarriottBonvoy.loyaltyProgramSetup-meta.xml</code> contains the Stay and Earn, Bonvoy Events, ECA Eligibility, Issue FNA, Redemption Booking and Co-Brand Earn processes.</li>
+            <li><code>MemberStayService.cls</code> creates the stay and journals, runs the Program Process and routes post-processing.</li>
+            <li><code>StayPostProcessingService.cls</code> aggregates stays, credits points, publishes tier assessment and supports synchronous/asynchronous channels.</li>
+            <li><code>TierAssessmentEventTriggerHandler.cls</code> implements custom multi-source regular and Lifetime tier assessment.</li>
+            <li><code>RedemptionBookingService.cls</code> creates bookings, vouchers and journals, then runs the Redemption Booking Process.</li>
+            <li><code>StayTJCancellationService.cls</code> invokes Cancel Accrual for posted stays, creating reversal journals and reversing ledgers.</li>
+            <li><code>docs/loyalty-data-model.md</code> documents Home/DLO-to-SSOT analytical mappings.</li>
+          </ul>
+          <p><strong>Caveats:</strong> this page describes code and metadata present in this workspace.
+            Tier thresholds are org-resident <code>LoyaltyTier</code> fields read by Apex—not a tier
+            Decision Table. Annual Choice Benefit services are referenced by the tier handler, but their
+            source is absent from this retrieval. Partner linking itself creates no journal, ledger,
+            currency, voucher or benefit. Bonvoy Event cancellation and broader future year-end capabilities
+            are documented designs, not completed runtime paths shown here. Deployed currency and tier
+            configuration cannot be fully asserted from source alone.</p>
+        </div>
+      </details>
+    </section>
+    <footer>Current implementation walkthrough · generated from repository evidence · December 2026</footer>
+  </main>
+
+  <script>
+    const flowDetails = [
+      {
+        title: "Receive activity",
+        body: "Marriott-facing APIs accept enrollment, stay, event and redemption requests. Partner links arrive through standard Salesforce object APIs. Validation and idempotency checks happen before financial processing.",
+        objects: ["Apex REST APIs", "ConnectApi enrollment", "LoyaltyPgmMbrLinkedPtnr", "External IDs"]
+      },
+      {
+        title: "Create a durable transaction record",
+        body: "The member and business context are resolved. Earn and redemption activity is represented by Transaction Journals; stay activity also uses Marriott’s Loyalty_Stay__c parent. This preserves a traceable source for downstream posting.",
+        objects: ["LoyaltyProgramMember", "Loyalty_Stay__c", "TransactionJournal", "LoyaltyProgramPartner"]
+      },
+      {
+        title: "Apply configured and custom rules",
+        body: "Loyalty Program Processes run the earn, event, benefit and redemption rules. Decision tables externalize earn eligibility and benefit mapping. Marriott Apex adds channel validation and custom tier-source resolution.",
+        objects: ["Loyalty Program Process", "Earn Eligibility Decision Table", "Global Benefit Mapping", "Apex validation"]
+      },
+      {
+        title: "Post the financial and loyalty outcomes",
+        body: "Credits and debits produce Loyalty Ledger entries and update member currencies. Separate workflows update regular/Lifetime tiers, create Member Benefits, and issue or redeem Vouchers.",
+        objects: ["LoyaltyLedger", "LoyaltyMemberCurrency", "LoyaltyMemberTier", "MemberBenefit", "Voucher"]
+      },
+      {
+        title: "Expose, notify and correct",
+        body: "Member/profile and statement APIs expose the result. Platform Events decouple stay and tier work. Adjustments use reversal journals rather than editing posted financial history, while Data Cloud mappings support analytics.",
+        objects: ["Member Profile API", "Platform Events", "Cancel Accrual", "Ledger traceability", "Data Cloud SSOT"]
+      }
+    ];
+
+    const scenarios = [
+      {
+        label: "New member",
+        tag: "Enrollment",
+        tagClass: "standard",
+        title: "Maya joins Marriott Bonvoy",
+        summary: "A channel submits Maya’s profile and requested membership details.",
+        outcome: "Maya receives a Bonvoy membership number and a member profile that can hold currencies, tiers and benefits.",
+        steps: [
+          { where: "Marriott API", title: "Validate the enrollment request", body: "The API checks the program, payload, optional Bonvoy ID and mapped property/partner codes.", creates: "MemberEnrollmentApi + Marriott validation" },
+          { where: "Loyalty Cloud", title: "Enroll the individual member", body: "Salesforce Loyalty Management Connect API creates the individual/member relationship inside the Marriott Bonvoy program.", creates: "Contact / Individual + LoyaltyProgramMember" },
+          { where: "Experience", title: "Return the membership identity", body: "The API returns membership number, program, member ID, contact ID and Bonvoy ID.", creates: "Enrollment response contract" }
+        ]
+      },
+      {
+        label: "Hotel stay",
+        tag: "Earn",
+        tagClass: "config",
+        title: "Maya completes an eligible hotel stay",
+        summary: "A stay arrives with room and incidental transaction details.",
+        outcome: "Maya sees the posted stay, points and qualifying activity; her tier is reassessed when applicable.",
+        steps: [
+          { where: "Marriott extension", title: "Validate and record the stay", body: "The Stay API resolves Maya and the property, runs channel/business validation, and creates the stay plus pending journals.", creates: "Loyalty_Stay__c + TransactionJournal" },
+          { where: "Loyalty Program Process", title: "Calculate the award", body: "Stay and Earn rules use earn eligibility and global benefit decision tables to calculate base points, elite bonus, EQS and EQN.", creates: "Configured process + Decision Tables" },
+          { where: "Loyalty Cloud ledger", title: "Credit currencies", body: "The platform creates auditable ledger entries and updates member currency balances.", creates: "LoyaltyLedger + LoyaltyMemberCurrency" },
+          { where: "Event-driven extension", title: "Complete the member journey", body: "Post-processing aggregates the stay, updates monthly totals, publishes member/stay events and invokes tier assessment.", creates: "Stay_Processor_Event__e + Tier_Assessment_Event__e" }
+        ]
+      },
+      {
+        label: "Tier upgrade",
+        tag: "Tier",
+        tagClass: "custom",
+        title: "Maya crosses the Gold threshold",
+        summary: "Qualifying nights increase after a posted stay.",
+        outcome: "Maya’s regular tier moves to the highest winning source; the profile exposes the new tier and progress metrics.",
+        steps: [
+          { where: "Platform Event", title: "Request tier assessment", body: "Stay, partner-link and year-end workflows publish a member-level assessment event.", creates: "Tier_Assessment_Event__e" },
+          { where: "Marriott tier engine", title: "Compare every qualifying source", body: "Apex compares achiever activity, prior-year enjoyment, partner links, grants, leniency and Lifetime equivalence.", creates: "Custom source-priority resolution" },
+          { where: "Loyalty Cloud model", title: "Update the member tier", body: "The winning LoyaltyTier is written to the member’s regular Tier Group. Lifetime tiers remain a separate Tier Group.", creates: "LoyaltyMemberTier + LoyaltyTierGroup" },
+          { where: "Benefits", title: "Evaluate milestone benefits", body: "Tier processing can stage Annual Choice Benefit grants at configured night milestones.", creates: "MemberBenefit" }
+        ]
+      },
+      {
+        label: "Partner link",
+        tag: "Partner",
+        tagClass: "custom",
+        title: "Maya links an eligible partner account",
+        summary: "An external integration upserts Maya’s current partner relationship.",
+        outcome: "The active link can contribute a referral tier and can gate miles earning; linking alone does not grant points.",
+        steps: [
+          { where: "Standard object API", title: "Upsert the partner relationship", body: "The external caller uses a unique composite external ID so retries update the same current-state row.", creates: "LoyaltyPgmMbrLinkedPtnr" },
+          { where: "Salesforce Flow", title: "Publish a referral assessment", body: "An after-save flow reacts to relevant link changes and requests tier assessment.", creates: "Record-triggered Flow + Tier_Assessment_Event__e" },
+          { where: "Marriott tier engine", title: "Resolve partner eligibility", body: "Active links are mapped through referral configuration and compete with earned and protected tier sources.", creates: "Referral_Type__c + LoyaltyMemberTier" },
+          { where: "Stay processing", title: "Use the link for miles paths", body: "Stay validation and dual-currency processing read the active partner relationship when miles rules apply.", creates: "Partner Earn Transaction Journal when qualified" }
+        ]
+      },
+      {
+        label: "Redeem points",
+        tag: "Redemption",
+        tagClass: "standard",
+        title: "Maya books an award stay",
+        summary: "A redemption settlement request includes the property, dates, rate plan and award context.",
+        outcome: "Maya receives an issued award/booking and a reduced points balance with ledger traceability.",
+        steps: [
+          { where: "Marriott API", title: "Validate the booking", body: "The service checks member eligibility, balance, rate plan, dates, property, award combinations and recommendation rules.", creates: "Redemption Booking validation + applicability metadata" },
+          { where: "Marriott extension", title: "Create booking artifacts", body: "The service builds booking rows, voucher records and parent Transaction Journals.", creates: "Redemption booking + Voucher + TransactionJournal" },
+          { where: "Loyalty Program Process", title: "Debit the member", body: "The Redemption Booking Process debits points and redeems the award voucher as one governed loyalty transaction.", creates: "Debit LoyaltyLedger + redeemed Voucher" },
+          { where: "Experience", title: "Return the award details", body: "The response contains confirmation, award numbers, nightly points and the post-debit balance.", creates: "Settlement response + booking event" }
+        ]
+      },
+      {
+        label: "Correct a stay",
+        tag: "Adjustment",
+        tagClass: "custom",
+        title: "Maya’s posted stay needs correction",
+        summary: "The original financial posting must remain auditable while corrected activity replaces it.",
+        outcome: "The original stay is cancelled, its ledger impact is reversed, and the corrected replacement stay is processed.",
+        steps: [
+          { where: "Marriott adjustment", title: "Load and validate the original stay", body: "The adjustment service finds the original stay and journals, validates the replacement and uses a savepoint for atomic processing.", creates: "StayAdjustmentService + orchestration" },
+          { where: "Loyalty Cloud action", title: "Reverse the original posting", body: "For posted stays, Cancel Accrual creates reversal journals and reverses the associated ledgers. Non-posted journals are cancelled directly.", creates: "Reversal TransactionJournal + reversed LoyaltyLedger" },
+          { where: "Marriott extension", title: "Create the corrected stay", body: "A replacement stay and journals are created, then the normal Stay and Earn process runs again.", creates: "Replacement Loyalty_Stay__c + TransactionJournal" },
+          { where: "Reassessment", title: "Refresh dependent outcomes", body: "Monthly totals, stay events and tier assessment are refreshed from the corrected activity.", creates: "Monthly balance + events + tier assessment" }
+        ]
+      },
+      {
+        label: "Earn a benefit",
+        tag: "Benefit",
+        tagClass: "config",
+        title: "Maya earns a partner choice benefit",
+        summary: "An eligible Earn Choice Award accrual journal reaches the Loyalty Program Process.",
+        outcome: "Maya receives a dated Member Benefit that can later be displayed and interpreted as a choice or partner benefit.",
+        steps: [
+          { where: "Transaction Journal", title: "Capture benefit eligibility activity", body: "The journal carries the member, partner/product and Earn Choice Award context.", creates: "Accrual TransactionJournal" },
+          { where: "Loyalty Program Process", title: "Validate ECA eligibility", body: "The configured ECA process checks member, partner, product, link, date and limit conditions.", creates: "ECA Eligibility Loyalty Process" },
+          { where: "Loyalty Cloud benefit model", title: "Create the awarded benefit", body: "A member-level benefit is created against the Benefit definition with lifecycle dates and partner-link context.", creates: "Benefit + MemberBenefit" },
+          { where: "Member profile", title: "Present the benefit", body: "Benefit services assemble tier, annual-choice, selected-choice, partner and gifted benefits for the member experience.", creates: "Member benefit profile response" }
+        ]
+      }
+    ];
+
+    const flowButtons = [...document.querySelectorAll("[data-flow]")];
+    function showFlow(index) {
+      const item = flowDetails[index];
+      document.getElementById("flowDetailTitle").textContent = item.title;
+      document.getElementById("flowDetailBody").textContent = item.body;
+      document.getElementById("flowObjects").innerHTML = item.objects.map(name => `<code>${name}</code>`).join("");
+      flowButtons.forEach((button, i) => button.classList.toggle("active", i === index));
+    }
+    flowButtons.forEach(button => button.addEventListener("click", () => showFlow(Number(button.dataset.flow))));
+
+    const menu = document.getElementById("scenarioMenu");
+    let activeScenario = 0;
+    let activeStep = 0;
+    scenarios.forEach((scenario, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = scenario.label;
+      button.dataset.scenario = String(index);
+      button.addEventListener("click", () => { activeScenario = index; activeStep = 0; renderScenario(); });
+      menu.appendChild(button);
+    });
+
+    function renderScenario() {
+      const scenario = scenarios[activeScenario];
+      const step = scenario.steps[activeStep];
+      [...menu.querySelectorAll("button")].forEach((button, index) => {
+        button.classList.toggle("active", index === activeScenario);
+        if (index === activeScenario) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      const tag = document.getElementById("scenarioTag");
+      tag.textContent = scenario.tag;
+      tag.className = `tag ${scenario.tagClass}`;
+      document.getElementById("scenarioTitle").textContent = scenario.title;
+      document.getElementById("scenarioSummary").textContent = scenario.summary;
+      document.getElementById("scenarioStepCount").textContent = `Step ${activeStep + 1} of ${scenario.steps.length}`;
+      document.getElementById("stepTrack").innerHTML = scenario.steps.map((_, index) =>
+        `<span class="step-dot ${index <= activeStep ? "done" : ""}"></span>`).join("");
+      document.getElementById("stepWhere").textContent = step.where;
+      document.getElementById("stepTitle").textContent = step.title;
+      document.getElementById("stepBody").textContent = step.body;
+      document.getElementById("stepCreates").textContent = step.creates;
+      document.getElementById("scenarioOutcome").textContent = scenario.outcome;
+      document.getElementById("previousStep").disabled = activeStep === 0;
+      document.getElementById("nextStep").textContent =
+        activeStep === scenario.steps.length - 1 ? "Start again ↺" : "Next step →";
+    }
+
+    document.getElementById("previousStep").addEventListener("click", () => {
+      activeStep = Math.max(0, activeStep - 1);
+      renderScenario();
+    });
+    document.getElementById("nextStep").addEventListener("click", () => {
+      activeStep = (activeStep + 1) % scenarios[activeScenario].steps.length;
+      renderScenario();
+    });
+
+    showFlow(0);
+    renderScenario();
+  </script>
+</body>
+</html>
