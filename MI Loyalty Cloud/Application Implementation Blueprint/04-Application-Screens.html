@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 Application screens | Application Implementation Blueprint</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #647086; --paper: #f5f7fb; --card: #fff; --line: #dce2ec;
+      --brand: #7a1f2b; --brand-soft: #f8eaed;
+      --cloud: #176f96; --cloud-soft: #e6f4fa;
+      --custom: #74519a; --custom-soft: #f1ebf8;
+      --good: #247451; --good-soft: #e8f5ef;
+      --warn: #9a6416; --warn-soft: #fff3da;
+      --bad: #a33a2f; --bad-soft: #fbe9e6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--cloud); }
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; background: #eef1f6; padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+
+    .top { background: linear-gradient(135deg, #2a0f15, var(--brand) 60%, #9b3442); color: #fff; padding: 28px 0 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .top h1 { margin: 0 0 8px; font-size: 2rem; }
+    .top .num { opacity: .6; font-weight: 400; }
+    .lead { max-width: 820px; opacity: .92; margin-bottom: 20px; }
+    .docnav { display: flex; gap: 4px; overflow-x: auto; }
+    .docnav a { color: #fff; text-decoration: none; padding: 10px 11px; border-radius: 10px 10px 0 0; font-size: .84rem; white-space: nowrap; opacity: .8; }
+    .docnav a span { font-weight: 700; margin-right: 6px; opacity: .7; }
+    .docnav a:hover { opacity: 1; background: rgba(255,255,255,.1); }
+    .docnav a[aria-current="page"] { background: var(--paper); color: var(--brand); opacity: 1; font-weight: 600; }
+
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+    .kpi .l { font-size: .85rem; color: var(--muted); }
+
+    .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .s-done { background: var(--good-soft); color: var(--good); border-color: #bfe2d0; }
+    .s-partial { background: var(--warn-soft); color: var(--warn); border-color: #f0d79e; }
+    .s-pending { background: var(--bad-soft); color: var(--bad); border-color: #f1c4bd; }
+    .s-info { background: var(--cloud-soft); color: var(--cloud); border-color: #bfe0ee; }
+    .s-custom { background: var(--custom-soft); color: var(--custom); border-color: #dccdee; }
+    .s-std { background: #eef1f6; color: #45506a; border-color: var(--line); }
+
+    button { font: inherit; cursor: pointer; }
+    .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pick button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; color: var(--ink); }
+    .pick button:hover { border-color: var(--brand); }
+    .pick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 18px 20px; }
+    .panel ul { margin: 6px 0 0; padding-left: 20px; }
+    .panel li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .88rem; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f0f3f8; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover, tbody tr.sel { background: var(--brand-soft); }
+    .tablewrap { overflow-x: auto; }
+    input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: min(360px, 100%); }
+
+    .note { background: var(--warn-soft); border: 1px solid #f0d79e; border-radius: var(--radius); padding: 12px 16px; font-size: .9rem; }
+    .foot { color: var(--muted); font-size: .82rem; padding-top: 30px; padding-bottom: 40px; }
+    .pagers { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pager { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .pager:hover { border-color: var(--brand); }
+    .built { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+    .example { background: var(--cloud-soft); border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+    .steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 6px 0; }
+    .steps .st { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; }
+    .steps .st b { display: block; color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .top h1 { font-size: 1.5rem; } }
+
+
+      .split { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+      .tree { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
+      .tree ul { list-style: none; margin: 0; padding-left: 16px; }
+      .tree > ul { padding-left: 0; }
+      .tree li { margin: 2px 0; }
+      .tree button { background: none; border: 0; padding: 5px 8px; border-radius: 7px; width: 100%; text-align: left; color: var(--ink); font-size: .9rem; }
+      .tree button:hover { background: #f0f3f8; }
+      .tree button.sel { background: var(--brand); color: #fff; }
+      .tree button.hl { background: var(--brand-soft); }
+      .mock { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fafbfd; margin: 12px 0; }
+      .mock .bar { background: #2a3550; color: #fff; font-size: .78rem; padding: 6px 10px; }
+      .mock .hdr { background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 12px; font-weight: 600; }
+      .mock .tabs { display: flex; gap: 4px; padding: 6px 10px 0; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+      .mock .tabs span { font-size: .78rem; padding: 6px 10px; border-radius: 6px 6px 0 0; color: var(--muted); }
+      .mock .tabs span.on { color: var(--brand); border-bottom: 2px solid var(--brand); font-weight: 600; }
+      .mock .body { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 10px; }
+      .mock .blk { background: var(--card); border: 1px dashed #c4ccda; border-radius: 8px; padding: 10px; font-size: .8rem; color: var(--muted); min-height: 56px; }
+      .controls { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+      .controls button { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; }
+      .controls button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+      .controls button:disabled { opacity: .4; cursor: default; }
+    
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">MI Loyalty Cloud &middot; Application Implementation Blueprint</p>
+      <h1><span class="num">04</span> Application screens</h1>
+      <p class="lead">The screens agents and admins use, how they connect, and the common journeys through them. Click a screen to see a simple sketch, or play a journey.</p>
+      <nav class="docnav" aria-label="Blueprint documents">
+        <a href="01-Executive-Overview.html"><span>01</span>Executive overview</a>
+        <a href="02-System-Architecture.html"><span>02</span>System architecture</a>
+        <a href="03-Business-Process-Flows.html"><span>03</span>Business process flows</a>
+        <a href="04-Application-Screens.html" aria-current="page"><span>04</span>Application screens</a>
+        <a href="05-Technical-Architecture.html"><span>05</span>Technical architecture</a>
+        <a href="06-Implementation-Status.html"><span>06</span>Implementation status</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<section>
+      <h2>Journeys</h2>
+      <div class="pick" id="jPick" role="group" aria-label="Journeys"></div>
+    </section>
+
+    <section class="split">
+      <nav class="tree" id="tree" aria-label="Screen map"></nav>
+      <div class="panel" id="screen" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="pagers"><a class="pager prev" href="03-Business-Process-Flows.html">&larr; 03 Business process flows</a><a class="pager next" href="05-Technical-Architecture.html">05 Technical architecture &rarr;</a></div>
+    <p>Based on the Marriott Team Dev project files and design notes, reviewed 9 December 2026. Anything marked &ldquo;missing from our copy&rdquo; should be checked in Salesforce before it is treated as a gap.</p>
+  </footer>
+  <script>
+
+    const screens = {
+      home: { name: "Agent workspace home", parent: null, tabs: [], blocks: ["Program overview", "Partners", "Promotions", "Approvals"], does: "The starting point. Shows the loyalty program, partners and promotions." },
+      search: { name: "Member search", parent: "home", tabs: [], blocks: ["Search by name, email, number", "Results list", "Page through results"], does: "Opened from a shortcut at the bottom of the workspace. Needs special permission, and every search is recorded." },
+      profile: { name: "Member profile", parent: "home", tabs: ["Details", "Activity", "Perks", "Point transfers", "History"], on: 0, blocks: ["Membership", "Status and years", "Earning", "Personal details (on request)"], does: "Everything about one member. Buttons at the top: Change level, Edit details, Add stay." },
+      activity: { name: "Activity", parent: "profile", tabs: ["Details", "Activity", "Perks", "Point transfers", "History"], on: 1, blocks: ["Stays", "Points earned and spent", "Vouchers"], does: "The member's stays, points movements and vouchers." },
+      perks: { name: "Perks", parent: "profile", tabs: ["Details", "Activity", "Perks", "Point transfers", "History"], on: 2, blocks: ["Perks grouped by type", "See all (pop-up)"], does: "The member's perks, grouped by type. \"See all\" opens a pop-up with the full list." },
+      pii: { name: "Personal details", parent: "profile", tabs: [], blocks: ["Show details button", "Name, address, contact", "Retry if the connection fails"], does: "Hidden until the agent asks for it. Each view is recorded." },
+      changelevel: { name: "Change level form", parent: "profile", tabs: [], blocks: ["Pick new level", "Reason", "Confirm"], does: "A guided form to manually change a member's status level." },
+      voucher: { name: "Voucher", parent: "home", tabs: [], blocks: ["Voucher details", "Restore voucher", "Extend expiry"], does: "A free-night or upgrade voucher. Agents can restore or extend it with a guided form." },
+      booking: { name: "Free-night booking", parent: "home", tabs: [], blocks: ["Booking details", "Night-by-night breakdown"], does: "A free-night booking and what each night cost in points." },
+      event: { name: "Meeting event", parent: "home", tabs: [], blocks: ["Event details", "Cancel notice"], does: "A meeting event and the points it earned." },
+      admin: { name: "Admin lists", parent: "home", tabs: [], blocks: ["Brands", "Rate plans", "Perk mapping", "Points prices", "Stay rules"], does: "Lists admins maintain to control how points and perks work." }
+    };
+    const journeys = [
+      { name: "Look up a member and check perks", path: ["home", "search", "profile", "perks"] },
+      { name: "Correct a member's level", path: ["home", "search", "profile", "changelevel"] },
+      { name: "Restore a free-night voucher", path: ["home", "search", "profile", "activity", "voucher"] },
+      { name: "View personal details", path: ["home", "search", "profile", "pii"] }
+    ];
+    const tree = document.getElementById("tree");
+    const panel = document.getElementById("screen");
+    const btns = {};
+    let journey = null, jStep = 0;
+    function buildTree(parent) {
+      const ul = document.createElement("ul");
+      Object.entries(screens).filter(([, s]) => s.parent === parent).forEach(([id, s]) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = s.name;
+        b.addEventListener("click", () => { journey = null; [...jPick.children].forEach(x => x.setAttribute("aria-pressed", "false")); show(id); });
+        btns[id] = b; li.appendChild(b);
+        const kids = buildTree(id);
+        if (kids.children.length) li.appendChild(kids);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    tree.appendChild(buildTree(null));
+    function show(id) {
+      const s = screens[id];
+      Object.entries(btns).forEach(([k, b]) => {
+        b.classList.toggle("sel", k === id);
+        b.classList.toggle("hl", !!journey && journey.path.includes(k) && k !== id);
+      });
+      const tabs = s.tabs.length ? `<div class="tabs">${s.tabs.map((t, i) => `<span class="${i === s.on ? "on" : ""}">${t}</span>`).join("")}</div>` : "";
+      let ctl = "";
+      if (journey) {
+        ctl = `<div class="controls"><button type="button" class="ghost" id="jb">Back</button><button type="button" id="jn">Next screen</button><span class="small muted">Screen ${jStep + 1} of ${journey.path.length}</span></div>`;
+      }
+      panel.innerHTML = `${journey ? `<p class="small muted" style="margin:0">Journey: ${journey.name}</p>` : ""}<h3>${s.name}</h3><p>${s.does}</p>
+        <div class="mock" aria-hidden="true"><div class="bar">Loyalty Console</div><div class="hdr">${s.name}</div>${tabs}<div class="body">${s.blocks.map(b => `<div class="blk">${b}</div>`).join("")}</div></div>${ctl}`;
+      if (journey) {
+        const jb = document.getElementById("jb"), jn = document.getElementById("jn");
+        jb.disabled = jStep === 0; jn.disabled = jStep === journey.path.length - 1;
+        jb.addEventListener("click", () => { jStep--; show(journey.path[jStep]); });
+        jn.addEventListener("click", () => { jStep++; show(journey.path[jStep]); });
+      }
+    }
+    const jPick = document.getElementById("jPick");
+    journeys.forEach((j, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = j.name;
+      b.addEventListener("click", () => {
+        journey = j; jStep = 0;
+        [...jPick.children].forEach((x, k) => x.setAttribute("aria-pressed", String(k === i)));
+        show(j.path[0]);
+      });
+      jPick.appendChild(b);
+    });
+    jPick.children[0].click();
+
+  </script>
+</body>
+</html>

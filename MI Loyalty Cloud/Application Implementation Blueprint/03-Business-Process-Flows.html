@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 Business process flows | Application Implementation Blueprint</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #647086; --paper: #f5f7fb; --card: #fff; --line: #dce2ec;
+      --brand: #7a1f2b; --brand-soft: #f8eaed;
+      --cloud: #176f96; --cloud-soft: #e6f4fa;
+      --custom: #74519a; --custom-soft: #f1ebf8;
+      --good: #247451; --good-soft: #e8f5ef;
+      --warn: #9a6416; --warn-soft: #fff3da;
+      --bad: #a33a2f; --bad-soft: #fbe9e6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--cloud); }
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; background: #eef1f6; padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+
+    .top { background: linear-gradient(135deg, #2a0f15, var(--brand) 60%, #9b3442); color: #fff; padding: 28px 0 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .top h1 { margin: 0 0 8px; font-size: 2rem; }
+    .top .num { opacity: .6; font-weight: 400; }
+    .lead { max-width: 820px; opacity: .92; margin-bottom: 20px; }
+    .docnav { display: flex; gap: 4px; overflow-x: auto; }
+    .docnav a { color: #fff; text-decoration: none; padding: 10px 11px; border-radius: 10px 10px 0 0; font-size: .84rem; white-space: nowrap; opacity: .8; }
+    .docnav a span { font-weight: 700; margin-right: 6px; opacity: .7; }
+    .docnav a:hover { opacity: 1; background: rgba(255,255,255,.1); }
+    .docnav a[aria-current="page"] { background: var(--paper); color: var(--brand); opacity: 1; font-weight: 600; }
+
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+    .kpi .l { font-size: .85rem; color: var(--muted); }
+
+    .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .s-done { background: var(--good-soft); color: var(--good); border-color: #bfe2d0; }
+    .s-partial { background: var(--warn-soft); color: var(--warn); border-color: #f0d79e; }
+    .s-pending { background: var(--bad-soft); color: var(--bad); border-color: #f1c4bd; }
+    .s-info { background: var(--cloud-soft); color: var(--cloud); border-color: #bfe0ee; }
+    .s-custom { background: var(--custom-soft); color: var(--custom); border-color: #dccdee; }
+    .s-std { background: #eef1f6; color: #45506a; border-color: var(--line); }
+
+    button { font: inherit; cursor: pointer; }
+    .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pick button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; color: var(--ink); }
+    .pick button:hover { border-color: var(--brand); }
+    .pick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 18px 20px; }
+    .panel ul { margin: 6px 0 0; padding-left: 20px; }
+    .panel li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .88rem; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f0f3f8; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover, tbody tr.sel { background: var(--brand-soft); }
+    .tablewrap { overflow-x: auto; }
+    input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: min(360px, 100%); }
+
+    .note { background: var(--warn-soft); border: 1px solid #f0d79e; border-radius: var(--radius); padding: 12px 16px; font-size: .9rem; }
+    .foot { color: var(--muted); font-size: .82rem; padding-top: 30px; padding-bottom: 40px; }
+    .pagers { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pager { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .pager:hover { border-color: var(--brand); }
+    .built { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+    .example { background: var(--cloud-soft); border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+    .steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 6px 0; }
+    .steps .st { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; }
+    .steps .st b { display: block; color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .top h1 { font-size: 1.5rem; } }
+
+
+      .flow { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+      .flow .st { flex: 1 1 160px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; opacity: .45; transition: opacity .2s, box-shadow .2s; }
+      .flow .st.done { opacity: .8; }
+      .flow .st.cur { opacity: 1; border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+      .flow .st b { display: block; font-size: .75rem; color: var(--brand); text-transform: uppercase; letter-spacing: .05em; }
+      .flow .st .who { font-size: .78rem; color: var(--muted); }
+      .controls { display: flex; gap: 8px; align-items: center; }
+      .controls button { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; }
+      .controls button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+      .controls button:disabled { opacity: .4; cursor: default; }
+    
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">MI Loyalty Cloud &middot; Application Implementation Blueprint</p>
+      <h1><span class="num">03</span> Business process flows</h1>
+      <p class="lead">How each feature works, step by step, using a sample member called Maya. Pick a process, then use Next to walk through it.</p>
+      <nav class="docnav" aria-label="Blueprint documents">
+        <a href="01-Executive-Overview.html"><span>01</span>Executive overview</a>
+        <a href="02-System-Architecture.html"><span>02</span>System architecture</a>
+        <a href="03-Business-Process-Flows.html" aria-current="page"><span>03</span>Business process flows</a>
+        <a href="04-Application-Screens.html"><span>04</span>Application screens</a>
+        <a href="05-Technical-Architecture.html"><span>05</span>Technical architecture</a>
+        <a href="06-Implementation-Status.html"><span>06</span>Implementation status</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<section>
+      <h2>Pick a process</h2>
+      <div class="pick" id="procPick" role="group" aria-label="Processes"></div>
+      <div class="panel" id="proc" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>Want more depth?</h2>
+      <div class="grid g2">
+        <div class="card"><h3><a href="../Lifetime%20Tier%20Journey/Lifetime-Tier-Journey.html">Lifetime Tier Journey</a></h3><p class="small muted">How a member goes from first-time Silver to Lifetime Silver, Gold or Platinum.</p></div>
+        <div class="card"><h3><a href="../Project%20Overview/Loyalty-Cloud-Workflow.html">Loyalty Cloud Workflow</a></h3><p class="small muted">The project overview with more example workflows.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="pagers"><a class="pager prev" href="02-System-Architecture.html">&larr; 02 System architecture</a><a class="pager next" href="04-Application-Screens.html">04 Application screens &rarr;</a></div>
+    <p>Based on the Marriott Team Dev project files and design notes, reviewed 9 December 2026. Anything marked &ldquo;missing from our copy&rdquo; should be checked in Salesforce before it is treated as a gap.</p>
+  </footer>
+  <script>
+
+    const procs = [
+      { name: "Sign up", status: "done", built: "Enrollment API and Salesforce member records", steps: [
+        ["Maya", "Fills in the sign-up form on marriott.com."],
+        ["Marriott systems", "Send her details to the loyalty system."],
+        ["Loyalty system", "Checks the details are complete and valid."],
+        ["Loyalty system", "Gives her the next free membership number."],
+        ["Maya", "Sees her new Bonvoy number straight away."]
+      ]},
+      { name: "Earn points for a stay", status: "done", built: "Stay API, earning rules, background update", steps: [
+        ["Maya", "Checks out after 3 nights in Boston."],
+        ["Hotel systems", "Send the stay details."],
+        ["Loyalty system", "Checks the stay qualifies (rate, dates, brand)."],
+        ["Loyalty system", "Works out the points and nights, and adds them to her account."],
+        ["In the background", "Updates her yearly totals and rechecks her status level."]
+      ]},
+      { name: "Fix a stay", status: "done", built: "Stay adjust and delete APIs, point reversal", steps: [
+        ["Agent", "Finds that Maya's stay had the wrong number of nights."],
+        ["Marriott systems", "Send the corrected stay."],
+        ["Loyalty system", "Takes back the points from the old version."],
+        ["Loyalty system", "Awards the points for the corrected stay."],
+        ["In the background", "Rechecks her status level."]
+      ]},
+      { name: "Meeting event", status: "partial", built: "Bonvoy event API and earning rules", note: "Cancelling an event is designed but not built yet.", steps: [
+        ["Maya", "Books a team offsite at a Marriott hotel as the planner."],
+        ["Marriott systems", "Send the event details after it happens."],
+        ["Loyalty system", "Checks the event qualifies."],
+        ["Loyalty system", "Awards Maya points for the event."]
+      ]},
+      { name: "Move up a level", status: "partial", built: "Status check after every stay, year-end job", note: "The lifetime status piece of code is missing from our copy and needs to be pulled in.", steps: [
+        ["Maya", "Reaches 25 nights this year."],
+        ["Loyalty system", "Rechecks her level after the stay is added."],
+        ["Loyalty system", "Moves her from Silver to Gold."],
+        ["Loyalty system", "Adds a year toward lifetime status."],
+        ["Maya", "Gets her Gold perks."]
+      ]},
+      { name: "Choose a yearly perk", status: "partial", built: "Perk rules and perk mapping table", note: "The step that hands out the perk at 50 and 75 nights is missing from our copy.", steps: [
+        ["Maya", "Reaches 50 nights."],
+        ["Loyalty system", "Unlocks her yearly perk choice."],
+        ["Maya", "Picks five suite upgrades."],
+        ["Loyalty system", "Adds the perk to her account."],
+        ["Agent", "Can see it on her profile."]
+      ]},
+      { name: "Link a partner card", status: "partial", built: "Partner link records and automation (no custom code)", note: "Unlinking does not switch the link off automatically.", steps: [
+        ["Maya", "Gets a Bonvoy Amex card."],
+        ["Amex", "Tells Marriott she is a cardholder."],
+        ["Loyalty system", "Saves the link on her account."],
+        ["Loyalty system", "Rechecks her level and gives the card's status perk."]
+      ]},
+      { name: "Book a free night", status: "done", built: "Recommendation and settlement APIs, points pricing", steps: [
+        ["Maya", "Looks for award nights in Lisbon."],
+        ["Loyalty system", "Shows the options and how many points each costs."],
+        ["Maya", "Picks a weekend for 40,000 points."],
+        ["Loyalty system", "Checks she has enough points and takes them off."],
+        ["Loyalty system", "Issues the free-night voucher and saves the booking."]
+      ]},
+      { name: "Agent helps a member", status: "partial", built: "Agent workspace, member search, guided forms", steps: [
+        ["Maya", "Calls about a missing perk."],
+        ["Agent", "Searches for her. The look-up is recorded."],
+        ["Agent", "Opens her profile and checks points, level and perks."],
+        ["Agent", "Fixes the problem with a guided form, for example restoring a voucher."]
+      ]},
+      { name: "Year-end review", status: "partial", built: "Year-end job (partly built)", note: "Must finish by 31 January. Renewing and lowering levels are not built yet.", steps: [
+        ["Loyalty system", "Reviews every member after 31 December."],
+        ["Loyalty system", "Keeps members who qualified at their level."],
+        ["Loyalty system", "Lowers the level of members who did not qualify (not built yet)."],
+        ["Members", "See their new level for the coming year."]
+      ]}
+    ];
+    const statusLabel = { done: ["Done", "s-done"], partial: ["Partly done", "s-partial"], pending: ["Not started", "s-pending"] };
+    const pick = document.getElementById("procPick");
+    const box = document.getElementById("proc");
+    let cur = 0, step = 0;
+    function render() {
+      const p = procs[cur];
+      const [label, cls] = statusLabel[p.status];
+      box.innerHTML = `<h3>${p.name} <span class="chip ${cls}">${label}</span></h3>
+        ${p.note ? `<p class="note small" style="margin:8px 0">${p.note}</p>` : ""}
+        <div class="flow">${p.steps.map((s, i) => `<div class="st ${i === step ? "cur" : i < step ? "done" : ""}"><b>Step ${i + 1}</b><span class="who">${s[0]}</span><p class="small" style="margin:4px 0 0">${s[1]}</p></div>`).join("")}</div>
+        <div class="controls"><button type="button" class="ghost" id="back">Back</button><button type="button" id="next">Next</button><span class="small muted">Step ${step + 1} of ${p.steps.length}</span></div>
+        <p class="built">Built with: ${p.built}</p>`;
+      const back = document.getElementById("back"), next = document.getElementById("next");
+      back.disabled = step === 0;
+      next.disabled = step === p.steps.length - 1;
+      back.addEventListener("click", () => { step--; render(); });
+      next.addEventListener("click", () => { step++; render(); });
+    }
+    procs.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = p.name;
+      b.addEventListener("click", () => {
+        cur = i; step = 0;
+        [...pick.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+        render();
+      });
+      pick.appendChild(b);
+    });
+    pick.children[0].setAttribute("aria-pressed", "true");
+    render();
+
+  </script>
+</body>
+</html>

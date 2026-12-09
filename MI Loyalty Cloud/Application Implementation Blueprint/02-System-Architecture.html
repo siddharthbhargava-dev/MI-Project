@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 System architecture | Application Implementation Blueprint</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #647086; --paper: #f5f7fb; --card: #fff; --line: #dce2ec;
+      --brand: #7a1f2b; --brand-soft: #f8eaed;
+      --cloud: #176f96; --cloud-soft: #e6f4fa;
+      --custom: #74519a; --custom-soft: #f1ebf8;
+      --good: #247451; --good-soft: #e8f5ef;
+      --warn: #9a6416; --warn-soft: #fff3da;
+      --bad: #a33a2f; --bad-soft: #fbe9e6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--cloud); }
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; background: #eef1f6; padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+
+    .top { background: linear-gradient(135deg, #2a0f15, var(--brand) 60%, #9b3442); color: #fff; padding: 28px 0 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .top h1 { margin: 0 0 8px; font-size: 2rem; }
+    .top .num { opacity: .6; font-weight: 400; }
+    .lead { max-width: 820px; opacity: .92; margin-bottom: 20px; }
+    .docnav { display: flex; gap: 4px; overflow-x: auto; }
+    .docnav a { color: #fff; text-decoration: none; padding: 10px 11px; border-radius: 10px 10px 0 0; font-size: .84rem; white-space: nowrap; opacity: .8; }
+    .docnav a span { font-weight: 700; margin-right: 6px; opacity: .7; }
+    .docnav a:hover { opacity: 1; background: rgba(255,255,255,.1); }
+    .docnav a[aria-current="page"] { background: var(--paper); color: var(--brand); opacity: 1; font-weight: 600; }
+
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+    .kpi .l { font-size: .85rem; color: var(--muted); }
+
+    .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .s-done { background: var(--good-soft); color: var(--good); border-color: #bfe2d0; }
+    .s-partial { background: var(--warn-soft); color: var(--warn); border-color: #f0d79e; }
+    .s-pending { background: var(--bad-soft); color: var(--bad); border-color: #f1c4bd; }
+    .s-info { background: var(--cloud-soft); color: var(--cloud); border-color: #bfe0ee; }
+    .s-custom { background: var(--custom-soft); color: var(--custom); border-color: #dccdee; }
+    .s-std { background: #eef1f6; color: #45506a; border-color: var(--line); }
+
+    button { font: inherit; cursor: pointer; }
+    .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pick button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; color: var(--ink); }
+    .pick button:hover { border-color: var(--brand); }
+    .pick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 18px 20px; }
+    .panel ul { margin: 6px 0 0; padding-left: 20px; }
+    .panel li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .88rem; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f0f3f8; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover, tbody tr.sel { background: var(--brand-soft); }
+    .tablewrap { overflow-x: auto; }
+    input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: min(360px, 100%); }
+
+    .note { background: var(--warn-soft); border: 1px solid #f0d79e; border-radius: var(--radius); padding: 12px 16px; font-size: .9rem; }
+    .foot { color: var(--muted); font-size: .82rem; padding-top: 30px; padding-bottom: 40px; }
+    .pagers { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pager { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .pager:hover { border-color: var(--brand); }
+    .built { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+    .example { background: var(--cloud-soft); border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+    .steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 6px 0; }
+    .steps .st { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; }
+    .steps .st b { display: block; color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .top h1 { font-size: 1.5rem; } }
+
+
+      .arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      @media (max-width: 900px) { .arch { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) { .arch { grid-template-columns: 1fr; } }
+      .layer { background: #eef1f6; border-radius: var(--radius); padding: 12px; }
+      .layer h3 { margin: 2px 4px 2px; }
+      .layer p.lsub { font-size: .8rem; color: var(--muted); margin: 0 4px 10px; }
+      .box { position: relative; display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; color: var(--ink); transition: opacity .2s, box-shadow .2s; }
+      .box:hover { border-color: var(--brand); }
+      .arch.tracing .box { opacity: .3; }
+      .arch.tracing .box.on { opacity: 1; border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+      .badge { position: absolute; top: -8px; right: -6px; background: var(--brand); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 999px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+      .l1 { border-top: 4px solid var(--cloud); } .l2 { border-top: 4px solid var(--custom); }
+      .l3 { border-top: 4px solid var(--good); } .l4 { border-top: 4px solid var(--warn); }
+      ol.trace { padding-left: 22px; margin: 6px 0 0; } ol.trace li { margin-bottom: 6px; }
+    
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">MI Loyalty Cloud &middot; Application Implementation Blueprint</p>
+      <h1><span class="num">02</span> System architecture</h1>
+      <p class="lead">The application has four layers: the screens people use, the logic that applies the rules, the data it stores, and the outside systems it talks to. Pick a journey to see how a request moves through them.</p>
+      <nav class="docnav" aria-label="Blueprint documents">
+        <a href="01-Executive-Overview.html"><span>01</span>Executive overview</a>
+        <a href="02-System-Architecture.html" aria-current="page"><span>02</span>System architecture</a>
+        <a href="03-Business-Process-Flows.html"><span>03</span>Business process flows</a>
+        <a href="04-Application-Screens.html"><span>04</span>Application screens</a>
+        <a href="05-Technical-Architecture.html"><span>05</span>Technical architecture</a>
+        <a href="06-Implementation-Status.html"><span>06</span>Implementation status</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<section>
+      <h2>Pick a journey</h2>
+      <div class="pick" id="tracePick" role="group" aria-label="Journeys"></div>
+      <div class="arch" id="arch"></div>
+    </section>
+
+    <section>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel" id="traceInfo" aria-live="polite"></div>
+        <div class="panel" id="detail" aria-live="polite" style="border-left-color:var(--custom)"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Three simple ideas behind the design</h2>
+      <div class="grid g3">
+        <div class="card"><h3>Use what Salesforce gives us</h3><p class="small muted">Points, levels and vouchers use Salesforce&rsquo;s ready-made loyalty features. Custom code fills only the Marriott-specific gaps.</p></div>
+        <div class="card"><h3>Answer fast, tidy up later</h3><p class="small muted">The member gets their points straight away. Totals and status level are updated a moment later in the background.</p></div>
+        <div class="card"><h3>Record everything</h3><p class="small muted">Errors are logged, and every time an agent views personal details it is recorded.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="pagers"><a class="pager prev" href="01-Executive-Overview.html">&larr; 01 Executive overview</a><a class="pager next" href="03-Business-Process-Flows.html">03 Business process flows &rarr;</a></div>
+    <p>Based on the Marriott Team Dev project files and design notes, reviewed 9 December 2026. Anything marked &ldquo;missing from our copy&rdquo; should be checked in Salesforce before it is treated as a gap.</p>
+  </footer>
+  <script>
+
+    const layers = [
+      { cls: "l1", title: "Screens", sub: "What agents and admins see", boxes: [
+        { id: "console", name: "Agent workspace", info: "One workspace where agents search for members, view their account and fix issues.", built: "Loyalty Console app" },
+        { id: "search", name: "Member search and profile", info: "Find a member, see their personal details and perks. Personal details need special permission.", built: "Custom screen components" },
+        { id: "forms", name: "Fix-it forms", info: "Step-by-step forms to change a member's level, edit details or restore a free-night voucher.", built: "Screen flows" }
+      ]},
+      { cls: "l2", title: "Logic", sub: "Where the rules are applied", boxes: [
+        { id: "doors", name: "Front doors", info: "12 entry points that outside systems call: sign up, add a stay, redeem points, and so on.", built: "Apex REST APIs" },
+        { id: "rules", name: "Points and status rules", info: "The rulebook: how many points a stay earns, when a member moves up a level, what each level gets.", built: "Loyalty program processes and decision tables" },
+        { id: "background", name: "Background jobs", info: "Work done a moment later: update totals, recheck status level, notify other systems.", built: "Platform events and batch jobs" }
+      ]},
+      { cls: "l3", title: "Data", sub: "What is stored", boxes: [
+        { id: "members", name: "Members and points", info: "Each member, their points balance, status level, perks and vouchers.", built: "Salesforce loyalty objects" },
+        { id: "activity", name: "Stays, events and bookings", info: "Every hotel stay, meeting event and free-night booking.", built: "Custom objects" },
+        { id: "settings", name: "Rules and settings", info: "Lists admins maintain: brands, rate plans, perk mappings, points prices.", built: "Reference objects and custom metadata" }
+      ]},
+      { cls: "l4", title: "Outside systems", sub: "Who we talk to", boxes: [
+        { id: "tip", name: "Marriott channels (via TIP)", info: "marriott.com, the app and hotels reach us through TIP, Marriott's integration layer.", built: "TIP middleware" },
+        { id: "partners", name: "Partners", info: "Credit card and airline partners such as Amex, Singapore Airlines and United.", built: "APIs and monthly files" },
+        { id: "reporting", name: "Reporting and other systems", info: "Loyalty data is copied for analytics, and other Marriott systems are told about changes.", built: "Data Cloud and outbound events" }
+      ]}
+    ];
+    const traces = [
+      { name: "Member earns points for a stay", path: ["tip", "doors", "activity", "rules", "members", "background"], steps: ["The hotel stay arrives from Marriott's systems.", "It comes in through the \"add a stay\" front door.", "The stay is saved.", "The rules work out the points.", "Points are added to the member's balance.", "In the background, totals and status level are updated."] },
+      { name: "Member books a free night", path: ["tip", "doors", "settings", "rules", "members", "activity"], steps: ["The member picks an award night online.", "It comes in through the \"redeem\" front door.", "Points prices are looked up.", "The rules check the member has enough points.", "Points are taken off and a voucher is issued.", "The booking is saved."] },
+      { name: "Agent helps a member", path: ["console", "search", "members", "forms"], steps: ["The agent opens their workspace.", "They search for the member and open the profile. The look-up is recorded.", "They see points, level and perks.", "If needed, they fix something with a guided form."] },
+      { name: "Partner links a card", path: ["partners", "tip", "members", "background"], steps: ["The card partner says the member has their card.", "TIP passes it on.", "The link is saved on the member.", "Status level is rechecked in the background."] }
+    ];
+    const arch = document.getElementById("arch");
+    const detail = document.getElementById("detail");
+    const traceInfo = document.getElementById("traceInfo");
+    const boxes = {};
+    layers.forEach(l => {
+      const col = document.createElement("div");
+      col.className = "layer " + l.cls;
+      col.innerHTML = `<h3>${l.title}</h3><p class="lsub">${l.sub}</p>`;
+      l.boxes.forEach(b => {
+        const el = document.createElement("button");
+        el.type = "button"; el.className = "box"; el.textContent = b.name;
+        el.addEventListener("click", () => showBox(b.id));
+        boxes[b.id] = { el, b, layer: l.title };
+        col.appendChild(el);
+      });
+      arch.appendChild(col);
+    });
+    function showBox(id) {
+      const { b, layer } = boxes[id];
+      detail.innerHTML = `<p class="small muted" style="margin:0">${layer}</p><h3>${b.name}</h3><p>${b.info}</p><p class="built">Built with: ${b.built}</p>`;
+    }
+    const pick = document.getElementById("tracePick");
+    function showTrace(i) {
+      const t = traces[i];
+      [...pick.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      document.querySelectorAll(".badge").forEach(x => x.remove());
+      Object.values(boxes).forEach(x => x.el.classList.remove("on"));
+      arch.classList.add("tracing");
+      t.path.forEach((id, n) => {
+        boxes[id].el.classList.add("on");
+        const s = document.createElement("span"); s.className = "badge"; s.textContent = n + 1;
+        boxes[id].el.appendChild(s);
+      });
+      traceInfo.innerHTML = `<h3>${t.name}</h3><ol class="trace small">${t.steps.map(s => `<li>${s}</li>`).join("")}</ol><p class="small muted" style="margin-top:8px">Click any box for a short explanation.</p>`;
+      showBox(t.path[0]);
+    }
+    traces.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = t.name;
+      b.addEventListener("click", () => showTrace(i));
+      pick.appendChild(b);
+    });
+    showTrace(0);
+
+  </script>
+</body>
+</html>

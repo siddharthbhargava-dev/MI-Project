@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 Implementation status | Application Implementation Blueprint</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #647086; --paper: #f5f7fb; --card: #fff; --line: #dce2ec;
+      --brand: #7a1f2b; --brand-soft: #f8eaed;
+      --cloud: #176f96; --cloud-soft: #e6f4fa;
+      --custom: #74519a; --custom-soft: #f1ebf8;
+      --good: #247451; --good-soft: #e8f5ef;
+      --warn: #9a6416; --warn-soft: #fff3da;
+      --bad: #a33a2f; --bad-soft: #fbe9e6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--cloud); }
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; background: #eef1f6; padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+
+    .top { background: linear-gradient(135deg, #2a0f15, var(--brand) 60%, #9b3442); color: #fff; padding: 28px 0 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .top h1 { margin: 0 0 8px; font-size: 2rem; }
+    .top .num { opacity: .6; font-weight: 400; }
+    .lead { max-width: 820px; opacity: .92; margin-bottom: 20px; }
+    .docnav { display: flex; gap: 4px; overflow-x: auto; }
+    .docnav a { color: #fff; text-decoration: none; padding: 10px 11px; border-radius: 10px 10px 0 0; font-size: .84rem; white-space: nowrap; opacity: .8; }
+    .docnav a span { font-weight: 700; margin-right: 6px; opacity: .7; }
+    .docnav a:hover { opacity: 1; background: rgba(255,255,255,.1); }
+    .docnav a[aria-current="page"] { background: var(--paper); color: var(--brand); opacity: 1; font-weight: 600; }
+
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+    .kpi .l { font-size: .85rem; color: var(--muted); }
+
+    .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .s-done { background: var(--good-soft); color: var(--good); border-color: #bfe2d0; }
+    .s-partial { background: var(--warn-soft); color: var(--warn); border-color: #f0d79e; }
+    .s-pending { background: var(--bad-soft); color: var(--bad); border-color: #f1c4bd; }
+    .s-info { background: var(--cloud-soft); color: var(--cloud); border-color: #bfe0ee; }
+    .s-custom { background: var(--custom-soft); color: var(--custom); border-color: #dccdee; }
+    .s-std { background: #eef1f6; color: #45506a; border-color: var(--line); }
+
+    button { font: inherit; cursor: pointer; }
+    .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pick button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; color: var(--ink); }
+    .pick button:hover { border-color: var(--brand); }
+    .pick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 18px 20px; }
+    .panel ul { margin: 6px 0 0; padding-left: 20px; }
+    .panel li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .88rem; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f0f3f8; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover, tbody tr.sel { background: var(--brand-soft); }
+    .tablewrap { overflow-x: auto; }
+    input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: min(360px, 100%); }
+
+    .note { background: var(--warn-soft); border: 1px solid #f0d79e; border-radius: var(--radius); padding: 12px 16px; font-size: .9rem; }
+    .foot { color: var(--muted); font-size: .82rem; padding-top: 30px; padding-bottom: 40px; }
+    .pagers { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pager { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .pager:hover { border-color: var(--brand); }
+    .built { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+    .example { background: var(--cloud-soft); border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+    .steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 6px 0; }
+    .steps .st { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; }
+    .steps .st b { display: block; color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .top h1 { font-size: 1.5rem; } }
+
+
+      .area { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; border-top: 4px solid var(--line); }
+      .area.done { border-top-color: var(--good); } .area.partial { border-top-color: var(--warn); } .area.pending { border-top-color: var(--bad); }
+      .area h3 { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+      .area ul { margin: 4px 0 10px; padding-left: 18px; font-size: .88rem; }
+      .area .lbl { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 8px 0 2px; }
+      .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 18px 0 6px; }
+      .bar span { display: block; }
+    
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">MI Loyalty Cloud &middot; Application Implementation Blueprint</p>
+      <h1><span class="num">06</span> Implementation status</h1>
+      <p class="lead">What is done, what is partly done and what has not started, with the gaps in plain words. Use the filters to focus.</p>
+      <nav class="docnav" aria-label="Blueprint documents">
+        <a href="01-Executive-Overview.html"><span>01</span>Executive overview</a>
+        <a href="02-System-Architecture.html"><span>02</span>System architecture</a>
+        <a href="03-Business-Process-Flows.html"><span>03</span>Business process flows</a>
+        <a href="04-Application-Screens.html"><span>04</span>Application screens</a>
+        <a href="05-Technical-Architecture.html"><span>05</span>Technical architecture</a>
+        <a href="06-Implementation-Status.html" aria-current="page"><span>06</span>Implementation status</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<section>
+      <div class="bar" aria-hidden="true"><span style="flex:3;background:var(--good)"></span><span style="flex:7;background:#e2b04f"></span><span style="flex:1;background:var(--bad)"></span></div>
+      <p class="small muted">11 areas: 3 done, 7 partly done, 1 not started.</p>
+      <div class="pick" id="filter" role="group" aria-label="Filter by status">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="done" aria-pressed="false">Done</button>
+        <button type="button" data-f="partial" aria-pressed="false">Partly done</button>
+        <button type="button" data-f="pending" aria-pressed="false">Not started</button>
+      </div>
+      <div class="grid g3" id="areas"></div>
+    </section>
+
+    <section>
+      <h2>Housekeeping</h2>
+      <div class="grid g3">
+        <div class="card"><span class="chip s-partial">Pull in</span><h3 style="margin-top:8px">Missing from our copy</h3><p class="small muted">6 pieces of code and 3 screen panels are used but not in our copy of the project. They probably exist in Salesforce. Pull the latest version so the copy is complete.</p></div>
+        <div class="card"><span class="chip s-info">Tidy up</span><h3 style="margin-top:8px">Old and test items</h3><p class="small muted">13 automations are retired or unfinished drafts. A test rule set and a trial connection are still switched on. 9 empty test program setups remain.</p></div>
+        <div class="card"><span class="chip s-pending">Decide</span><h3 style="margin-top:8px">Open decisions</h3><p class="small muted">10 change requests are waiting for a decision, for example allowing a negative points balance.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="pagers"><a class="pager prev" href="05-Technical-Architecture.html">&larr; 05 Technical architecture</a><span></span></div>
+    <p>Based on the Marriott Team Dev project files and design notes, reviewed 9 December 2026. Anything marked &ldquo;missing from our copy&rdquo; should be checked in Salesforce before it is treated as a gap.</p>
+  </footer>
+  <script>
+
+    const areas = [
+      { name: "Sign up", s: "done", works: ["New members get a membership number", "Tracking of where members signed up"], gaps: ["A trial sign-up path is still in place and should be removed"] },
+      { name: "Earn points for stays", s: "done", works: ["Add, correct and remove stays", "Points and nights awarded straight away", "Totals updated in the background"], gaps: ["Status can be rechecked twice for one stay change", "Open decision: zero-revenue stays at Delonix hotels"] },
+      { name: "Free nights", s: "done", works: ["Show options and points cost", "Book and issue vouchers", "Agents can restore or extend vouchers"], gaps: ["Old and new versions both running", "One known small bug", "Some supporting code missing from our copy"] },
+      { name: "Meeting events", s: "partial", works: ["Add an event and award points"], gaps: ["Cancelling an event (designed, not built)", "Event spend still counts toward Ambassador"] },
+      { name: "Status levels and lifetime", s: "partial", works: ["Move up after each stay", "Years counted toward lifetime status", "Status from partner cards"], gaps: ["Lifetime status code missing from our copy", "Promotions and card spend do not count yet", "Manual agent changes do not trigger a recheck"] },
+      { name: "Perks", s: "partial", works: ["Perks for each level", "Perks vary by brand", "Agents see perks on the profile"], gaps: ["Yearly perk at 50 and 75 nights: code missing from our copy", "Perks are not tied to the partner card that gave them"] },
+      { name: "Partners", s: "partial", works: ["Link cards and airlines", "Earn and convert partner points", "Set up without custom code"], gaps: ["Unlinking does not switch the link off", "Referral codes can clash", "No Titanium or Ambassador referral levels"] },
+      { name: "Year-end review", s: "partial", works: ["Expired levels are cleared", "January starting balances set"], gaps: ["Renew and lower-level jobs not built", "Grace rules and late stays before 31 Jan", "Scheduling the jobs (biggest gap)"] },
+      { name: "Agent tools", s: "partial", works: ["Secure member search", "Personal details with a record of each view", "Guided fix-it forms"], gaps: ["Case handling uses only default settings", "Sync with the service system is partial"] },
+      { name: "Analytics", s: "partial", works: ["62 data feeds into the reporting platform"], gaps: ["No real insights built yet", "No data from outside Salesforce"] },
+      { name: "Ambassador and Plus One", s: "pending", works: ["Basic eligibility rule exists"], gaps: ["Choosing a Plus One, checks and granting", "Yearly requalification", "Level cap for associates"] }
+    ];
+    const label = { done: ["Done", "s-done"], partial: ["Partly done", "s-partial"], pending: ["Not started", "s-pending"] };
+    const box = document.getElementById("areas");
+    function render(f) {
+      box.innerHTML = areas.filter(a => f === "all" || a.s === f).map(a => `
+        <div class="area ${a.s}">
+          <h3>${a.name} <span class="chip ${label[a.s][1]}">${label[a.s][0]}</span></h3>
+          <p class="lbl">Works today</p><ul>${a.works.map(w => `<li>${w}</li>`).join("")}</ul>
+          <p class="lbl">Still to do</p><ul>${a.gaps.map(g => `<li>${g}</li>`).join("")}</ul>
+        </div>`).join("");
+    }
+    document.querySelectorAll("#filter button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#filter button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      render(b.dataset.f);
+    }));
+    render("all");
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05 Technical architecture | Application Implementation Blueprint</title>
+  <style>
+    :root {
+      --ink: #172033; --muted: #647086; --paper: #f5f7fb; --card: #fff; --line: #dce2ec;
+      --brand: #7a1f2b; --brand-soft: #f8eaed;
+      --cloud: #176f96; --cloud-soft: #e6f4fa;
+      --custom: #74519a; --custom-soft: #f1ebf8;
+      --good: #247451; --good-soft: #e8f5ef;
+      --warn: #9a6416; --warn-soft: #fff3da;
+      --bad: #a33a2f; --bad-soft: #fbe9e6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    a { color: var(--cloud); }
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; background: #eef1f6; padding: 1px 5px; border-radius: 5px; word-break: break-word; }
+
+    .top { background: linear-gradient(135deg, #2a0f15, var(--brand) 60%, #9b3442); color: #fff; padding: 28px 0 0; }
+    .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; opacity: .8; margin: 0 0 6px; }
+    .top h1 { margin: 0 0 8px; font-size: 2rem; }
+    .top .num { opacity: .6; font-weight: 400; }
+    .lead { max-width: 820px; opacity: .92; margin-bottom: 20px; }
+    .docnav { display: flex; gap: 4px; overflow-x: auto; }
+    .docnav a { color: #fff; text-decoration: none; padding: 10px 11px; border-radius: 10px 10px 0 0; font-size: .84rem; white-space: nowrap; opacity: .8; }
+    .docnav a span { font-weight: 700; margin-right: 6px; opacity: .7; }
+    .docnav a:hover { opacity: 1; background: rgba(255,255,255,.1); }
+    .docnav a[aria-current="page"] { background: var(--paper); color: var(--brand); opacity: 1; font-weight: 600; }
+
+    .grid { display: grid; gap: 14px; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi .v { font-size: 1.8rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
+    .kpi .l { font-size: .85rem; color: var(--muted); }
+
+    .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .s-done { background: var(--good-soft); color: var(--good); border-color: #bfe2d0; }
+    .s-partial { background: var(--warn-soft); color: var(--warn); border-color: #f0d79e; }
+    .s-pending { background: var(--bad-soft); color: var(--bad); border-color: #f1c4bd; }
+    .s-info { background: var(--cloud-soft); color: var(--cloud); border-color: #bfe0ee; }
+    .s-custom { background: var(--custom-soft); color: var(--custom); border-color: #dccdee; }
+    .s-std { background: #eef1f6; color: #45506a; border-color: var(--line); }
+
+    button { font: inherit; cursor: pointer; }
+    .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pick button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: .88rem; color: var(--ink); }
+    .pick button:hover { border-color: var(--brand); }
+    .pick button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 18px 20px; }
+    .panel ul { margin: 6px 0 0; padding-left: 20px; }
+    .panel li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: .88rem; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f0f3f8; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover, tbody tr.sel { background: var(--brand-soft); }
+    .tablewrap { overflow-x: auto; }
+    input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: min(360px, 100%); }
+
+    .note { background: var(--warn-soft); border: 1px solid #f0d79e; border-radius: var(--radius); padding: 12px 16px; font-size: .9rem; }
+    .foot { color: var(--muted); font-size: .82rem; padding-top: 30px; padding-bottom: 40px; }
+    .pagers { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pager { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .pager:hover { border-color: var(--brand); }
+    .built { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+    .example { background: var(--cloud-soft); border-radius: 10px; padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+    .steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 6px 0; }
+    .steps .st { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; }
+    .steps .st b { display: block; color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .top h1 { font-size: 1.5rem; } }
+
+
+      .tabbar { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 24px 0 16px; flex-wrap: wrap; }
+      .tabbar button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); }
+      .tabbar button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+      .hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+      .ent { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: left; color: var(--ink); }
+      .ent:hover { border-color: var(--brand); }
+      .ent.sel { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+      .ent.center { background: var(--brand); color: #fff; border-color: var(--brand); }
+      .ent .k { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+      .seq { overflow-x: auto; }
+      .lanes, .row { display: grid; grid-template-columns: repeat(5, minmax(130px, 1fr)); min-width: 680px; }
+      .lanes div { text-align: center; font-weight: 600; font-size: .82rem; background: #eef1f6; border-radius: 8px; padding: 8px 4px; margin: 0 4px; }
+      .rows { position: relative; min-width: 680px; }
+      .rows::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 1px), #d3d9e4 calc(10% - 1px), #d3d9e4 10%, transparent 10%, transparent 20%); pointer-events: none; }
+      .row { position: relative; height: 46px; align-items: center; }
+      .arrow { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; font-size: .78rem; border-radius: 6px; padding: 0 6px; text-align: center; line-height: 1.2; transition: opacity .25s; }
+      .arrow.fwd { background: var(--cloud-soft); border: 1px solid #bfe0ee; }
+      .arrow.back { background: var(--good-soft); border: 1px solid #bfe2d0; }
+      .arrow.self { background: var(--custom-soft); border: 1px dashed #dccdee; }
+      .arrow.off { opacity: .12; }
+      .arrow.cur { box-shadow: 0 0 0 2px var(--brand); }
+      .controls { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+      .controls button { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; }
+      .controls button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+      .controls button:disabled { opacity: .4; cursor: default; }
+    
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">MI Loyalty Cloud &middot; Application Implementation Blueprint</p>
+      <h1><span class="num">05</span> Technical architecture</h1>
+      <p class="lead">A plain-English look under the hood: what data is stored and how it connects, the entry points other systems call, and step-by-step diagrams of who talks to whom.</p>
+      <nav class="docnav" aria-label="Blueprint documents">
+        <a href="01-Executive-Overview.html"><span>01</span>Executive overview</a>
+        <a href="02-System-Architecture.html"><span>02</span>System architecture</a>
+        <a href="03-Business-Process-Flows.html"><span>03</span>Business process flows</a>
+        <a href="04-Application-Screens.html"><span>04</span>Application screens</a>
+        <a href="05-Technical-Architecture.html" aria-current="page"><span>05</span>Technical architecture</a>
+        <a href="06-Implementation-Status.html"><span>06</span>Implementation status</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<div class="tabbar" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="t-data" aria-controls="p-data" aria-selected="true">Data map</button>
+      <button type="button" role="tab" id="t-api" aria-controls="p-api" aria-selected="false">Front doors (APIs)</button>
+      <button type="button" role="tab" id="t-conn" aria-controls="p-conn" aria-selected="false">Connections</button>
+      <button type="button" role="tab" id="t-seq" aria-controls="p-seq" aria-selected="false">Step-by-step diagrams</button>
+    </div>
+
+    <section id="p-data" role="tabpanel" aria-labelledby="t-data">
+      <p class="muted">Everything connects to the <strong>member</strong>. Click any box to see how it relates.</p>
+      <div class="hub" id="hub"></div>
+      <div class="panel" id="entInfo" style="margin-top:14px" aria-live="polite"></div>
+    </section>
+
+    <section id="p-api" role="tabpanel" aria-labelledby="t-api" hidden>
+      <p class="muted">The 12 entry points Marriott systems call. Type to filter.</p>
+      <p><input type="search" id="apiFilter" placeholder="Filter, e.g. stay or free night" aria-label="Filter entry points"></p>
+      <div class="tablewrap"><table><thead><tr><th>Entry point</th><th>What it does</th><th>Built with</th></tr></thead><tbody id="apiRows"></tbody></table></div>
+    </section>
+
+    <section id="p-conn" role="tabpanel" aria-labelledby="t-conn" hidden>
+      <div class="tablewrap"><table><thead><tr><th>System</th><th>Direction</th><th>How</th><th>What for</th></tr></thead>
+        <tbody>
+          <tr><td>TIP (Marriott integration layer)</td><td><span class="chip s-info">In</span></td><td>Calls our entry points</td><td>Sign-ups, stays, events, redemptions, profile updates, charge codes</td></tr>
+          <tr><td>Amex, Singapore Airlines</td><td><span class="chip s-info">In</span></td><td>Through TIP, in real time</td><td>Card and airline links</td></tr>
+          <tr><td>United</td><td><span class="chip s-info">In</span></td><td>Monthly bulk file</td><td>Airline links</td></tr>
+          <tr><td>Customer service and guest systems</td><td><span class="chip s-info">In</span></td><td>Calls our stay entry points</td><td>Look up, correct and remove stays</td></tr>
+          <tr><td>Other Marriott systems</td><td><span class="chip s-done">Out</span></td><td>Notifications (events)</td><td>Told when stays, members or sign-up codes change</td></tr>
+          <tr><td>Reporting platform (Data Cloud)</td><td><span class="chip s-done">Out</span></td><td>62 automatic data feeds</td><td>Analytics and marketing</td></tr>
+          <tr><td>MuleSoft</td><td><span class="chip s-std">One-off</span></td><td>Data loads</td><td>Moving data from the old system</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section id="p-seq" role="tabpanel" aria-labelledby="t-seq" hidden>
+      <p class="muted">Blue arrows are requests, green arrows are replies, purple boxes are internal steps. Use Next to walk through.</p>
+      <div class="pick" id="seqPick" role="group" aria-label="Diagrams"></div>
+      <div class="seq card">
+        <div class="lanes" id="lanes"></div>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div class="controls"><button type="button" class="ghost" id="sb">Back</button><button type="button" id="sn">Next</button><span class="small muted" id="sc"></span></div>
+      <div class="panel" id="seqText" style="margin-top:12px" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <div class="pagers"><a class="pager prev" href="04-Application-Screens.html">&larr; 04 Application screens</a><a class="pager next" href="06-Implementation-Status.html">06 Implementation status &rarr;</a></div>
+    <p>Based on the Marriott Team Dev project files and design notes, reviewed 9 December 2026. Anything marked &ldquo;missing from our copy&rdquo; should be checked in Salesforce before it is treated as a gap.</p>
+  </footer>
+  <script>
+
+    // Tabs
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    tabs.forEach(t => t.addEventListener("click", () => {
+      tabs.forEach(x => {
+        const on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+      });
+    }));
+
+    // Data map
+    const ents = [
+      { id: "member", name: "Member", center: true, rel: "The person in the Bonvoy program, with their membership number, status and history.", tech: "LoyaltyProgramMember" },
+      { id: "balance", name: "Points balance", rel: "Each member has one points balance plus counters such as nights this year.", tech: "LoyaltyMemberCurrency" },
+      { id: "level", name: "Status level", rel: "Each member has a current level (Silver, Gold, Platinum and above) and years at each level.", tech: "LoyaltyMemberTier" },
+      { id: "stay", name: "Stays", rel: "A member has many stays. Each stay can earn points and nights.", tech: "Loyalty_Stay__c" },
+      { id: "event", name: "Meeting events", rel: "A member (as planner) can have many meeting events that earn points.", tech: "Loyalty_Bonvoy_Event__c" },
+      { id: "booking", name: "Free-night bookings", rel: "A member has many free-night bookings paid for with points.", tech: "Loyalty_Redemption_Booking__c" },
+      { id: "txn", name: "Transactions", rel: "Every earn or spend is a transaction. It points back to the stay, event or booking that caused it.", tech: "TransactionJournal" },
+      { id: "history", name: "Points history", rel: "Each transaction adds lines to the member's points history, like a bank statement.", tech: "LoyaltyLedger" },
+      { id: "perk", name: "Perks", rel: "A member has many perks, based on level, partner cards and yearly choices.", tech: "MemberBenefit" },
+      { id: "voucher", name: "Vouchers", rel: "Free-night and upgrade vouchers a member holds. Bookings use them.", tech: "Voucher" },
+      { id: "partner", name: "Partner links", rel: "A member can be linked to many partners, such as a credit card or airline.", tech: "LoyaltyPgmMbrLinkedPtnr" },
+      { id: "monthly", name: "Monthly balance", rel: "A snapshot of the member's points at the start of each month.", tech: "Member_Monthly_Balance__c" }
+    ];
+    const hub = document.getElementById("hub"), entInfo = document.getElementById("entInfo");
+    const entBtns = {};
+    function showEnt(id) {
+      const e = ents.find(x => x.id === id);
+      Object.entries(entBtns).forEach(([k, b]) => b.classList.toggle("sel", k === id && !e.center));
+      entInfo.innerHTML = `<h3>${e.name}</h3><p>${e.rel}</p><p class="built">Built with: ${e.tech}</p>`;
+    }
+    ents.forEach(e => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ent" + (e.center ? " center" : "");
+      b.innerHTML = `<span class="k">${e.center ? "Centre" : "Linked to member"}</span>${e.name}`;
+      b.addEventListener("click", () => showEnt(e.id));
+      entBtns[e.id] = b; hub.appendChild(b);
+    });
+    showEnt("member");
+
+    // APIs
+    const apis = [
+      ["Sign up a member", "Creates a member and gives them a number.", "POST /sf-member-enrollment"],
+      ["Sign up a member (version 2)", "A newer sign-up path that also creates the person record.", "POST /sf-member-enrollment2"],
+      ["Get or update a profile", "Reads a member's profile, or updates it.", "GET, PATCH /sf-member"],
+      ["Update a profile (version 2)", "A newer profile update path.", "PATCH /sf-member2"],
+      ["Stays", "Look up, add, correct or remove stays.", "GET, POST, PUT, PATCH /earn"],
+      ["Meeting events", "Adds a meeting event and awards points.", "POST /earn/sf-bonvoy-event"],
+      ["Statement", "The member's activity statement.", "GET /sf-statement-of-activity"],
+      ["Free-night options", "Shows what award nights cost.", "POST /redemption/sf-recommendations"],
+      ["Book a free night", "Takes the points and issues vouchers.", "POST, PUT /redemption/sf-settlement"],
+      ["Book a free night (version 2)", "A newer booking path.", "POST /redemption/sf-settlement-v2"],
+      ["Night-by-night cost", "The points cost of each night in a booking.", "GET /redemption/sf-nightly-breakdown"],
+      ["Charge codes", "Keeps hotel charge codes in sync.", "POST /product/sf-chargecode"]
+    ];
+    const apiRows = document.getElementById("apiRows");
+    function renderApis(q) {
+      q = (q || "").toLowerCase();
+      apiRows.innerHTML = apis.filter(a => a.join(" ").toLowerCase().includes(q))
+        .map(a => `<tr><td><strong>${a[0]}</strong></td><td>${a[1]}</td><td class="small muted"><code>${a[2]}</code></td></tr>`).join("")
+        || `<tr><td colspan="3" class="muted">No match.</td></tr>`;
+    }
+    document.getElementById("apiFilter").addEventListener("input", e => renderApis(e.target.value));
+    renderApis("");
+
+    // Sequence diagrams. Lanes: 0 Marriott systems, 1 Front door, 2 Rules, 3 Database, 4 Background
+    const laneNames = ["Marriott systems", "Front door", "Points rules", "Database", "Background"];
+    const seqs = [
+      { name: "Earn points for a stay", steps: [
+        [0, 1, "Send stay", "Marriott's systems send the finished stay."],
+        [1, 1, "Check the stay", "The front door checks the stay details are valid."],
+        [1, 3, "Save stay", "The stay and its transactions are saved."],
+        [1, 2, "Work out points", "The points rules decide how many points and nights it earns."],
+        [2, 3, "Add points", "Points are added to the member's balance and history."],
+        [1, 0, "Reply: done", "Marriott's systems get a success reply straight away."],
+        [1, 4, "Hand over", "A background job is asked to finish the follow-up work."],
+        [4, 3, "Update totals and level", "Totals and the monthly balance are updated, then the status level is rechecked."]
+      ]},
+      { name: "Sign up", steps: [
+        [0, 1, "Send details", "Marriott's systems send the new member's details."],
+        [1, 1, "Check details", "The front door checks the details and codes are valid."],
+        [1, 3, "Take next number", "The next free membership number is taken from a pre-made list."],
+        [1, 3, "Create member", "The member is created using Salesforce's built-in sign-up."],
+        [1, 4, "Tell others", "Other Marriott systems are told about the new member."],
+        [1, 0, "Reply: number", "Marriott's systems get the new membership number."]
+      ]},
+      { name: "Book a free night", steps: [
+        [0, 1, "Ask for options", "The member searches for award nights."],
+        [1, 3, "Look up prices", "Points prices and rules are looked up."],
+        [1, 0, "Reply: options", "The options and points cost are returned."],
+        [0, 1, "Book it", "The member confirms a booking."],
+        [1, 3, "Save booking", "The booking is saved."],
+        [1, 2, "Take points", "The points rules take the points. Not enough points means the booking stops here."],
+        [1, 3, "Issue vouchers", "Free-night vouchers are issued and the booking is marked as issued."],
+        [1, 0, "Reply: confirmed", "Marriott's systems get the confirmation."]
+      ]},
+      { name: "Recheck status level", steps: [
+        [4, 3, "Read nights", "The background job reads the member's nights and current level."],
+        [4, 4, "Decide level", "It works out whether the member moves up, and adds years toward lifetime status."],
+        [4, 3, "Save level", "The new level and years are saved."],
+        [4, 4, "Retry if needed", "If something fails, it tries again up to 3 times and logs the error."]
+      ]}
+    ];
+    document.getElementById("lanes").innerHTML = laneNames.map(n => `<div>${n}</div>`).join("");
+    const rows = document.getElementById("rows"), seqText = document.getElementById("seqText");
+    const sb = document.getElementById("sb"), sn = document.getElementById("sn"), sc = document.getElementById("sc");
+    let sIdx = 0, sStep = 0;
+    function renderSeq() {
+      const s = seqs[sIdx];
+      rows.innerHTML = s.steps.map((st, i) => {
+        const [a, b, label] = st;
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        const kind = a === b ? "self" : (b > a ? "fwd" : "back");
+        const arrowTxt = a === b ? label : (b > a ? `${label} &rarr;` : `&larr; ${label}`);
+        const cls = i > sStep ? "off" : (i === sStep ? "cur" : "");
+        return `<div class="row"><div class="arrow ${kind} ${cls}" style="grid-column:${lo + 1} / ${hi + 2}; margin:0 ${a === b ? 10 : 30}px">${arrowTxt}</div></div>`;
+      }).join("");
+      const cur = s.steps[sStep];
+      seqText.innerHTML = `<h3>Step ${sStep + 1}: ${cur[2]}</h3><p>${cur[3]}</p>`;
+      sb.disabled = sStep === 0; sn.disabled = sStep === s.steps.length - 1;
+      sc.textContent = `Step ${sStep + 1} of ${s.steps.length}`;
+    }
+    sb.addEventListener("click", () => { sStep--; renderSeq(); });
+    sn.addEventListener("click", () => { sStep++; renderSeq(); });
+    const seqPick = document.getElementById("seqPick");
+    seqs.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = s.name;
+      b.addEventListener("click", () => { sIdx = i; sStep = 0; [...seqPick.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); renderSeq(); });
+      seqPick.appendChild(b);
+    });
+    seqPick.children[0].setAttribute("aria-pressed", "true");
+    renderSeq();
+
+  </script>
+</body>
+</html>
