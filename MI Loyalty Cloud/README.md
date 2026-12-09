@@ -4,8 +4,8 @@ Interactive pages explaining how Marriott Bonvoy runs on Salesforce Loyalty Clou
 
 | Page | What it shows | Open |
 |---|---|---|
-| Loyalty Cloud Workflow | How Marriott uses Loyalty Cloud end to end, with example workflows for enrollment, stays, tier upgrades, partner linking, redemption, stay corrections and benefits. | [Open page](https://siddharthbhargava-dev.github.io/lifetime-tier-journey/MI%20Loyalty%20Cloud/Loyalty-Cloud-Workflow.html) |
-| Lifetime Tier Journey | How a member moves from first-time Silver to Lifetime Silver, Gold or Platinum, how tenure is counted, and what happens on a downgrade. | [Open page](https://siddharthbhargava-dev.github.io/lifetime-tier-journey/MI%20Loyalty%20Cloud/Lifetime%20Tier%20Journey/Lifetime-Tier-Journey.html) |
+| Loyalty Cloud Workflow | How Marriott uses Loyalty Cloud end to end, with example workflows for enrollment, stays, tier upgrades, partner linking, redemption, stay corrections and benefits. | [Open page](https://siddharthbhargava-dev.github.io/MI-Project/MI%20Loyalty%20Cloud/Loyalty-Cloud-Workflow.html) |
+| Lifetime Tier Journey | How a member moves from first-time Silver to Lifetime Silver, Gold or Platinum, how tenure is counted, and what happens on a downgrade. | [Open page](https://siddharthbhargava-dev.github.io/MI-Project/MI%20Loyalty%20Cloud/Lifetime%20Tier%20Journey/Lifetime-Tier-Journey.html) |
 
 ## Files
 
